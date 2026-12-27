@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<title>Mirna Hajrić</title>
+<meta name="claude:search" content="One-screen interactive CV of Mirna Hajrić, a researcher in emotion, depression and brain imaging, drawn as cozy retro pixel art: a little wooden house among trees and mountains, with street lights that switch on and off when clicked. The scene follows the real season and the light in Innsbruck: spring, summer, autumn or winter, by day, dusk or night. Four cards, Skills, Research, Experience and Education, open the text when clicked. Also: resume, portfolio, personal homepage, 8-bit style.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Mirna Hajrić: PhD candidate in Psychology with five years of experimental research experience in emotion regulation and depression.">
+<meta property="og:title" content="Mirna Hajrić">
+<meta property="og:description" content="PhD candidate in Psychology. Emotion regulation, depression, fMRI, R and MATLAB.">
+<style>
+@font-face{font-family:Jersey;src:url(fonts/jersey-10-latin-ext-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF}
+@font-face{font-family:Jersey;src:url(fonts/jersey-10-latin-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:VT;src:url(fonts/vt323-latin-ext-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF}
+@font-face{font-family:VT;src:url(fonts/vt323-latin-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+/* --s is the size of one art pixel; everything drawn uses whole multiples of it */
+:root{color-scheme:dark;--ink:#2a1813;--paper:#f3e4c8;--pale:#d3b88e;--soft:#6e4a34;--cream:#f6e8cc;--glow:#f0b45a;--s:4px;--pc:4px;--u:3px;--in:20px;}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#1f1714;color:var(--cream);font:22px/1.2 VT,ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none}
+h1,h2,h3{font-family:Jersey,VT,monospace;font-weight:400;margin:0;line-height:.9}p{margin:0}ul,ol{margin:0;padding:0;list-style:none}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:2px}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+svg{display:block}
+:focus-visible{outline:var(--s) solid var(--glow);outline-offset:var(--s)}
+.px{border:var(--s) solid #1d1210;background:var(--paper);box-shadow:inset 0 calc(var(--s)*-1) 0 var(--pale)}
+/* the one screen */
+#room{position:relative;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;padding:clamp(12px,3.2vh,44px) 16px 0;background:#1c1517;background-position:50% 100%,right calc(var(--in) - var(--pc)*180) bottom 0;background-size:calc(var(--pc)*640) auto;background-repeat:repeat-x;image-rendering:pixelated}
+header,#menu{z-index:2}#menu{pointer-events:none}.bub{pointer-events:auto}
+header{text-align:center;display:grid;justify-items:center}
+h1{font-size:clamp(50px,min(13vh,15vw),170px);text-shadow:var(--s) var(--s) 0 #a84a28}
+.tag{font-size:22px;margin-top:10px;max-width:40em;text-wrap:balance}
+.me{display:flex;flex-wrap:wrap;gap:4px 26px;justify-content:center;align-items:center;margin-top:clamp(6px,1.8vh,18px)}
+.me a,.dl{display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.mini{width:24px}.dl .mini{width:18px}
+.dl{margin-top:14px;background:#a84a28;box-shadow:inset 0 calc(var(--s)*-1) 0 #7f3519;padding:0 16px!important;color:#fff!important;text-decoration:none;font-family:Jersey,VT,monospace;font-size:26px;line-height:1;padding:3px 4px}
+.dl:hover{text-decoration:underline}
+nav{display:flex;justify-content:center;align-items:center;gap:calc(var(--s)*11);padding:14px 0 26px}
+.bub{position:relative;color:var(--ink);width:calc(var(--s)*44);height:calc(var(--s)*37);display:grid;place-content:center;justify-items:center;gap:calc(var(--s)*2);font-family:Jersey,VT,monospace;font-size:calc(var(--s)*7.5);line-height:.8}
+.ico{width:calc(var(--s)*16)}
+.bub:hover,.bub:active{transform:translateY(calc(var(--s)*-1))}.bub:active{transform:translateY(var(--s))}
+.bub:hover span{text-decoration:underline;text-decoration-thickness:var(--s);text-underline-offset:var(--s)}
+.camp{height:calc(var(--pc)*42)}
+/* the scene is anchored to the bottom right corner; positions are in art pixels, the house is at 85, the edge at 140, and --in moves it all about 5 mm inwards */
+.world{position:absolute;left:calc(100% - var(--pc)*140 - var(--in));bottom:0}.world i{position:absolute;image-rendering:pixelated}
+.smoke{bottom:calc(var(--pc)*58);left:calc(var(--pc)*103);width:calc(var(--pc)*14);height:calc(var(--pc)*30);background:url(smoke.png) 0 0/calc(var(--pc)*84) 100%;animation:smoke 1.8s steps(6) infinite}@keyframes smoke{to{background-position-x:calc(var(--pc)*-84)}}
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sky i{position:absolute;inset:calc(var(--pc)*-96) calc(var(--pc)*-96) 0 0;background:0 0/calc(var(--pc)*96)}
+@keyframes fall{to{transform:translateY(calc(var(--pc)*96))}}@keyframes drift{from{transform:translate(0,0)}to{transform:translate(calc(var(--pc)*-96),calc(var(--pc)*96))}}@keyframes flicker{50%{opacity:0}}
+.winter .sky i:first-child{background-image:url(fx-winter.png);animation:fall 16s steps(96) infinite;opacity:.8}
+.spring .sky i:first-child{background-image:url(fx-spring.png);animation:drift 20s steps(96) infinite}
+.spring .sky i:last-child{background-image:url(fx-rain.png);animation:fall 1.6s steps(48) infinite;opacity:.7}
+.autumn .sky i:first-child{background-image:url(fx-autumn.png);animation:drift 17s steps(96) infinite}
+.sky i,.sky i:first-child{right:0}.spring .sky i:first-child,.autumn .sky i:first-child{right:calc(var(--pc)*-96)}
+.summer.dusk .sky i,.summer.night .sky i{inset:auto 0 calc(var(--pc)*3) 0;height:calc(var(--pc)*44);background:url(fx-fireflies1.png) 0 0/calc(var(--pc)*120);animation:flicker 3.2s steps(4) infinite}
+.summer.dusk .sky i:last-child,.summer.night .sky i:last-child{background-image:url(fx-fireflies2.png);animation-delay:-1.6s}
+/* lights you can switch: x is the middle of the lamp */
+.lights{position:absolute;left:calc(100% - var(--pc)*140 - var(--in));bottom:0;z-index:1}
+.lamp,.home{position:absolute;-webkit-tap-highlight-color:transparent}
+.lamp{left:calc(var(--pc)*var(--x) - max(22px,var(--pc)*8.5));bottom:calc(var(--pc)*4);width:max(44px,var(--pc)*17);height:calc(var(--pc)*42)}
+.lamp::before{content:"";position:absolute;inset:0;margin:auto;width:calc(var(--pc)*17);background:url(lamp.png) 0 0/calc(var(--pc)*34)}
+.lamp.on::before{background-position-x:calc(var(--pc)*-17)}.winter .lamp::before{background-position-y:calc(var(--pc)*-42)}
+.lamp::after{content:"";position:absolute;pointer-events:none;left:50%;margin-left:calc(var(--pc)*-35);top:calc(var(--pc)*-20);width:calc(var(--pc)*70);height:calc(var(--pc)*76);background:url(glow.png) 0 0/100% 100%;opacity:0}
+.home{left:calc(var(--pc)*47);bottom:calc(var(--pc)*-2);width:calc(var(--pc)*76);height:calc(var(--pc)*40);background:url(house.png) 0 0/100% 100%;opacity:0}
+.home:focus-visible{opacity:1;background-size:0}.home.on:focus-visible{background-size:100% 100%}
+.lamp.on::after,.home.on{opacity:1}.day .lamp.on::after{opacity:.5}
+.lamp:hover::before,.home.on:hover{filter:brightness(1.12)}
+/* letterbox, open door and tiny Mirna, who has finer pixels (--u); --r is the height of her feet above the bottom edge */
+.post,.door,.tiny{position:absolute}.door,.tiny{pointer-events:none}
+.door{display:none;left:calc(var(--pc)*79);bottom:calc(var(--pc)*10);width:calc(var(--pc)*12);height:calc(var(--pc)*20);background:url(door.png) 0 0/calc(var(--pc)*24)}
+.door.open{display:block}.home.on~.door{background-position-x:calc(var(--pc)*-12)}
+.post{--f:0;left:calc(var(--pc)*61.5 - max(22px,var(--pc)*8.5));bottom:calc(var(--pc)*2);width:max(44px,var(--pc)*17);height:max(44px,var(--pc)*19);-webkit-tap-highlight-color:transparent}
+.post::before{content:"";position:absolute;bottom:0;left:0;right:0;margin:auto;width:calc(var(--pc)*17);height:calc(var(--pc)*19);background:url(post.png) calc(var(--f)*var(--pc)*-17) 0/calc(var(--pc)*51)}
+.winter .post::before{background-position-y:calc(var(--pc)*-19)}.post:hover::before{filter:brightness(1.12)}
+.tiny{--f:0;--at:85;--r:10;--d:1;display:none;left:calc(var(--pc)*var(--at) - var(--u)*10);bottom:calc(var(--pc)*var(--r) - var(--u));width:calc(var(--u)*20);height:calc(var(--u)*32);background:url(mini.png) calc(var(--f)*var(--u)*-20) 0/calc(var(--u)*160);transform:scaleX(var(--d))}
+.tiny.out{display:block}.winter .tiny{background-position-y:calc(var(--u)*-32)}
+.dusk .tiny,.dusk .post{filter:brightness(.86) sepia(.18)}.night .tiny,.night .post{filter:brightness(.86) sepia(.12)}
+#still{position:absolute;left:calc(var(--pc)*2);bottom:calc(var(--pc)*2);width:44px;height:44px;background:#1d1210b0;display:grid;place-items:center;z-index:2}#still .mini{width:18px}.b,.calm .a{display:none}.calm .b{display:block}
+.calm .sky i,.calm .world i{animation-play-state:paused!important}
+/* the bubble that opens */
+.pop{color:var(--ink);position:absolute;z-index:3;inset:12px 0;margin:auto;height:fit-content;padding:calc(var(--s)*2);width:min(1160px,100% - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;animation:pop .22s steps(4)}
+.pop[hidden]{display:none}.open header,.open nav{visibility:hidden}
+@keyframes pop{from{transform:scale(.6)}}
+.top{display:flex;align-items:center;gap:14px;padding:0 4px 8px 8px;border-bottom:var(--s) solid var(--ink)}
+.top h2{font-size:46px;flex:1;outline:0}.top .ico{width:32px}
+.no{width:44px;height:44px;display:grid;place-items:center;flex:none}.x{width:21px}.no:hover{background:var(--pale)}
+.txt{overflow-y:auto;padding:14px 10px 10px 8px;scrollbar-color:var(--soft) var(--pale);overscroll-behavior:contain}
+.txt h3{font-size:29px;line-height:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px}
+.ref{font-size:.87em;line-height:1.12;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}.ref b{color:var(--ink);font:400 1.12em/1 Jersey,VT,monospace}.ref.dot li::before{top:6px}.ref.dot li+li{margin-top:3px}.prep{margin-top:16px}
+.soft{color:var(--soft)}
+.dot li{padding-left:20px;position:relative}.dot li::before{content:"";position:absolute;left:2px;top:9px;width:8px;height:8px;background:var(--ink)}
+.job+.job{margin-top:14px}.job{display:grid;grid-template-columns:9.2em 1fr;gap:0 18px}
+.nx{align-self:end;font-family:Jersey,VT,monospace;font-size:26px;min-height:44px;padding:0 8px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+@media(min-width:1200px) and (min-height:860px){:root{--s:5px;--pc:5px;--u:4px;--in:20px}.txt,.tag{font-size:24px}}
+@media(min-width:1650px) and (min-height:1000px){:root{--s:6px;--pc:6px;--u:4px;--in:18px}.pop{--s:5px}.txt{font-size:26px}.tag{font-size:28px}.me{font-size:26px}}
+@media(max-height:700px) and (min-width:901px){.txt{font-size:20px;line-height:1.12;padding-top:10px}.txt h3{font-size:26px}.top h2{font-size:38px}.two{gap:12px 36px}.nx{min-height:38px}}
+@media(max-height:980px) and (min-width:901px){.long{width:min(1240px,100% - 24px)}.long .txt{font-size:22px;line-height:1.15}.long .two{gap:14px 40px}}
+@media(max-width:900px){.long .txt{font-size:20px;line-height:1.12;border-bottom:var(--s) solid var(--pale)}}
+@media(max-height:800px) and (min-width:901px){.long{width:min(1330px,100% - 24px)}.long .txt{font-size:20px;line-height:1.12;padding-top:10px}.long .txt h3{font-size:26px}.long .two{gap:12px 36px}.prep{margin-top:12px}}
+@media(min-height:981px) and (min-width:1101px){.long{width:min(1420px,100% - 24px)}.long .txt{font-size:23px;line-height:1.16}}
+@media(min-height:1000px) and (min-width:1650px){.long .txt{font-size:26px}}
+@media(max-height:800px) and (min-width:1101px),(max-height:980px) and (min-width:1101px) and (max-width:1300px){.long .job h3,.long .job h3+.soft{display:inline}.long .job h3+.soft{margin-left:12px}.long .job+.job{margin-top:10px}}
+@media(max-width:1100px){.long .txt{border-bottom:var(--s) solid var(--pale)}.long .two{gap:10px 32px!important}}
+@media(max-width:680px){.long .two{gap:18px!important}}
+@media(max-height:700px) and (min-width:901px){.long .two{gap:8px 32px}.long .txt{padding-top:6px;line-height:1.08}.long .prep{margin-top:8px}}
+@media(max-width:900px),(max-height:700px){:root{--s:3px;--pc:3px;--u:2px;--in:18px}.bub{font-size:28px}}
+@media(max-width:680px){#still{top:4px;bottom:auto;left:4px}nav{display:grid;grid-template-columns:auto auto;gap:20px 14px;align-content:center;padding:8px 0 20px}.me{gap:0 20px;margin-top:4px}.tag{font-size:20px;line-height:1.1;margin-top:6px;text-wrap:pretty}.two{grid-template-columns:1fr}.job{grid-template-columns:1fr}.pop{width:calc(100% - 12px)}.txt{border-bottom:var(--s) solid var(--pale)}.bub{width:min(44vw,190px);height:54px;grid-auto-flow:column;align-items:center;font-size:25px;gap:8px}.bub .ico{width:32px}}
+@media(max-width:680px) and (max-height:700px){:root{--pc:2px;--u:1.5px;--in:18px}h1{font-size:44px}.tag{font-size:18px;line-height:1.05}.bub{height:48px}nav{padding:4px 0 18px;gap:18px 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+@media print{#room{display:block;overflow:visible;background:none;color:#000}h1{text-shadow:none}nav,.lights,.camp,.world,.nx,.no{display:none}.pop,.pop[hidden]{display:block;position:static;width:auto;max-height:none;border:0;margin-top:20px}.txt{overflow:visible}}
+</style>
+<noscript><style>.lights{display:none}#room{background-image:none,url(scene-autumn-dusk.png)}#room{display:block}nav{display:none}.pop,.pop[hidden]{display:block;position:static;max-height:none;margin:20px auto}.nx,.no{display:none}</style></noscript>
+</head>
+<body>
+<main id="room">
+<script>
+/* season and daylight in Innsbruck, from the calendar and the height of the sun there; add e.g. #autumn-dusk to the address to see another one */
+{
+const room=document.getElementById('room'),rad=Math.PI/180,LAT=47.27,LON=11.39;
+const sun=ms=>{const d=ms/864e5-10957.5,g=(357.529+.98560028*d)*rad,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*rad,e=23.439*rad,
+ ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L)),h=((18.697374558+24.06570982441908*d)*15+LON)*rad-ra;
+ return Math.asin(Math.sin(LAT*rad)*Math.sin(dec)+Math.cos(LAT*rad)*Math.cos(dec)*Math.cos(h))/rad};
+const now=()=>{const m=+new Intl.DateTimeFormat('en',{timeZone:'Europe/Vienna',month:'numeric'}).format(Date.now()),up=sun(Date.now());
+ return[['winter','spring','summer','autumn'][Math.floor(m%12/3)],up>6?'day':up>-6?'dusk':'night']};
+let shown='';const paint=()=>{const w=/^#(spring|summer|autumn|winter)-(day|dusk|night)$/.exec(location.hash),[a,b]=w?w.slice(1):now(),k=a+'-'+b;if(k===shown)return;shown=k;
+ room.classList.remove('spring','summer','autumn','winter','day','dusk','night');room.classList.add(a,b);room.style.backgroundImage=`${b==="day"?"none":`url("stars-${b}.png")`},url("scene-${k}.png")`;room.dispatchEvent(new Event('scene'))};
+paint();setInterval(paint,60000);addEventListener('hashchange',paint);document.addEventListener('visibilitychange',paint);
+}
+</script>
+<header id="head">
+<h1>Mirna Hajrić</h1>
+<p class="tag">PhD candidate in Psychology with five years of experimental research experience in emotion regulation and depression. Experienced in conducting behavioral and fMRI studies following standardized procedures, analyzing data in R and MATLAB, and documenting results carefully and reproducibly. In my spare time, I enjoy playing video games, traveling and learning to snowboard.</p>
+<div class="me"><a href="mailto:mirna.hajric@gmail.com"><svg class="mini" viewBox="0 0 12 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#d3b88e" d="M1 0h10v1h-10zM0 1h1v1h-1zM2 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM5 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h10v1h-10z"/><path fill="#8f5c37" d="M1 1h1v1h-1zM10 1h1v1h-1zM2 2h1v1h-1zM9 2h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1z"/><path fill="#2a1813" d="M3 1h6v1h-6zM1 2h1v1h-1zM4 2h4v1h-4zM10 2h1v1h-1zM1 3h2v1h-2zM5 3h2v1h-2zM9 3h2v1h-2zM1 4h3v1h-3zM8 4h3v1h-3zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h10v1h-10z"/></svg>mirna.hajric@gmail.com</a><span>Innsbruck, Austria</span><a href="https://orcid.org/0009-0004-5677-7481">ORCID</a></div>
+<a class="dl" href="cv.pdf" download="Mirna-Hajric-CV.pdf"><svg class="mini" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f6e8cc" d="M3 0h3v1h-3zM3 1h3v1h-3zM3 2h3v1h-3zM1 3h7v1h-7zM2 4h5v1h-5zM3 5h3v1h-3zM4 6h1v1h-1zM0 8h9v1h-9z"/></svg>Download CV</a>
+</header>
+<nav id="menu" aria-label="CV sections">
+<button type="button" class="bub px" data-open="skills" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2a1813" d="M1 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM11 3h4v1h-4zM1 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM1 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM1 6h1v1h-1zM11 6h1v1h-1zM14 6h1v1h-1zM1 7h1v1h-1zM7 7h5v1h-5zM14 7h1v1h-1zM1 8h1v1h-1zM7 8h1v1h-1zM10 8h2v1h-2zM14 8h1v1h-1zM1 9h1v1h-1zM7 9h1v1h-1zM10 9h2v1h-2zM14 9h1v1h-1zM1 10h1v1h-1zM3 10h5v1h-5zM10 10h2v1h-2zM14 10h1v1h-1zM1 11h1v1h-1zM3 11h1v1h-1zM6 11h2v1h-2zM10 11h2v1h-2zM14 11h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM6 12h2v1h-2zM10 12h2v1h-2zM14 12h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM6 13h2v1h-2zM10 13h2v1h-2zM14 13h1v1h-1zM1 14h15v1h-15z"/><path fill="#b5562f" d="M12 4h2v1h-2zM12 5h2v1h-2zM12 6h2v1h-2zM12 7h2v1h-2zM12 8h2v1h-2zM12 9h2v1h-2zM12 10h2v1h-2zM12 11h2v1h-2zM12 12h2v1h-2zM12 13h2v1h-2z"/><path fill="#dc9a45" d="M8 8h2v1h-2zM8 9h2v1h-2zM8 10h2v1h-2zM8 11h2v1h-2zM8 12h2v1h-2zM8 13h2v1h-2z"/><path fill="#6f7338" d="M4 11h2v1h-2zM4 12h2v1h-2zM4 13h2v1h-2z"/></svg><span>Skills</span></button>
+<button type="button" class="bub px" data-open="research" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2a1813" d="M4 0h4v1h-4zM2 1h2v1h-2zM8 1h2v1h-2zM1 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h2v1h-2zM2 10h2v1h-2zM8 10h3v1h-3zM12 10h1v1h-1zM4 11h4v1h-4zM10 11h1v1h-1zM13 11h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM14 15h1v1h-1z"/><path fill="#b9cfae" d="M4 1h4v1h-4zM2 2h8v1h-8zM2 3h1v1h-1zM5 3h5v1h-5zM1 4h1v1h-1zM4 4h7v1h-7zM1 5h1v1h-1zM3 5h8v1h-8zM1 6h10v1h-10zM1 7h10v1h-10zM2 8h8v1h-8zM2 9h8v1h-8zM4 10h4v1h-4z"/><path fill="#f6e8cc" d="M3 3h2v1h-2zM2 4h2v1h-2zM2 5h1v1h-1z"/><path fill="#b5562f" d="M11 10h1v1h-1zM11 11h2v1h-2zM12 12h2v1h-2zM13 13h2v1h-2zM14 14h1v1h-1z"/></svg><span>Research</span></button>
+<button type="button" class="bub px" data-open="experience" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2a1813" d="M6 1h4v1h-4zM5 2h1v1h-1zM10 2h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM1 4h14v1h-14zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM6 8h4v1h-4zM15 8h1v1h-1zM0 9h7v1h-7zM9 9h7v1h-7zM0 10h1v1h-1zM6 10h4v1h-4zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM0 12h1v1h-1zM15 12h1v1h-1zM0 13h1v1h-1zM15 13h1v1h-1zM1 14h14v1h-14z"/><path fill="#d3b88e" d="M1 5h14v1h-14z"/><path fill="#8f5c37" d="M1 6h14v1h-14zM1 7h14v1h-14zM1 8h5v1h-5zM10 8h5v1h-5zM1 10h5v1h-5zM10 10h5v1h-5zM1 11h14v1h-14zM1 12h14v1h-14zM1 13h14v1h-14z"/><path fill="#dc9a45" d="M7 9h2v1h-2z"/></svg><span>Experience</span></button>
+<button type="button" class="bub px" data-open="education" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2a1813" d="M7 1h2v1h-2zM5 2h2v1h-2zM9 2h2v1h-2zM3 3h2v1h-2zM11 3h2v1h-2zM1 4h2v1h-2zM13 4h2v1h-2zM0 5h1v1h-1zM7 5h2v1h-2zM15 5h1v1h-1zM1 6h2v1h-2zM8 6h3v1h-3zM13 6h2v1h-2zM3 7h2v1h-2zM11 7h3v1h-3zM3 8h1v1h-1zM5 8h2v1h-2zM9 8h2v1h-2zM12 8h2v1h-2zM3 9h1v1h-1zM7 9h2v1h-2zM12 9h2v1h-2zM3 10h1v1h-1zM12 10h2v1h-2zM3 11h1v1h-1zM12 11h3v1h-3zM4 12h2v1h-2zM10 12h2v1h-2zM6 13h4v1h-4z"/><path fill="#5f8272" d="M7 2h2v1h-2zM5 3h6v1h-6zM3 4h10v1h-10zM1 5h6v1h-6zM9 5h6v1h-6zM3 6h5v1h-5zM11 6h2v1h-2zM5 7h6v1h-6zM7 8h2v1h-2z"/><path fill="#6f7338" d="M4 8h1v1h-1zM11 8h1v1h-1zM4 9h3v1h-3zM9 9h3v1h-3zM4 10h8v1h-8zM4 11h8v1h-8zM6 12h4v1h-4z"/><path fill="#dc9a45" d="M13 12h2v1h-2zM13 13h2v1h-2z"/></svg><span>Education</span></button>
+</nav>
+<div class="world" aria-hidden="true"><i class="smoke"></i></div><div class="sky" aria-hidden="true"><i></i><i></i></div>
+<div class="lights" id="lights">
+<button type="button" class="lamp" style="--x:42" aria-label="Street light left of the house"></button>
+<button type="button" class="home" aria-label="Lights in the house"></button>
+<i class="door" id="door"></i><button type="button" class="post" id="post" aria-label="Mailbox: call Mirna out to check the mail"></button><i class="tiny" id="mini"></i>
+<button type="button" class="lamp" style="--x:128" aria-label="Street light right of the house"></button>
+</div>
+<div class="camp"><button type="button" id="still" aria-pressed="false" aria-label="Pause the animation"><svg class="mini a" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#d3b88e" d="M1 1h3v1h-3zM5 1h3v1h-3zM1 2h3v1h-3zM5 2h3v1h-3zM1 3h3v1h-3zM5 3h3v1h-3zM1 4h3v1h-3zM5 4h3v1h-3zM1 5h3v1h-3zM5 5h3v1h-3zM1 6h3v1h-3zM5 6h3v1h-3zM1 7h3v1h-3zM5 7h3v1h-3z"/></svg><svg class="mini b" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#d3b88e" d="M2 1h2v1h-2zM2 2h4v1h-4zM2 3h6v1h-6zM2 4h6v1h-6zM2 5h6v1h-6zM2 6h4v1h-4zM2 7h2v1h-2z"/></svg></button></div>
+
+<section class="pop px" id="skills" role="dialog" aria-labelledby="t1" hidden><div class="top"><h2 id="t1" tabindex="-1">Skills</h2><button type="button" class="no" aria-label="Close"><svg class="x" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2a1813" d="M0 0h1v1h-1zM6 0h1v1h-1zM0 1h2v1h-2zM5 1h2v1h-2zM1 2h2v1h-2zM4 2h2v1h-2zM2 3h3v1h-3zM1 4h2v1h-2zM4 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM0 6h1v1h-1zM6 6h1v1h-1z"/></svg></button></div>
+<div class="txt" tabindex="0" role="group" aria-labelledby="t1"><div class="two">
+<div><h3>Tools</h3><p>R, MATLAB, SPM, SPSS, PsychoPy, Neurobehavioral Systems Presentation, Python (basic), SQL (basic)</p></div>
+<div><h3>Microsoft 365</h3><p>Excel, Teams, SharePoint/OneDrive, Outlook, Forms, Power Automate</p></div>
+<div><h3>Statistics</h3><p>Mixed-effects, Bayesian, linear and multivariate models, meta-analyses</p></div>
+<div><h3>Studies</h3><p>Behavioral and fMRI experiments, skin conductance, systematic reviews, ecological momentary assessment analyses, meta-analyses</p></div>
+<div><h3>Clinical and regulatory</h3><p>Good Clinical Practice (ICH E6 R3), ISO 13485, MDR, MR safety, independent MRI scanner user</p></div>
+<div><h3>Reviews and communication</h3><p>Scientific writing, publishing in peer-reviewed journals, teaching, talks, supervision</p></div>
+<div><h3>Languages</h3><p>Serbian (native), English (C2), German (B1)</p></div>
+</div></div><button type="button" class="nx" data-open="research">Next: Research</button></section>
+
+<section class="pop px long" id="research" role="dialog" aria-labelledby="t2" hidden><div class="top"><h2 id="t2" tabindex="-1">Research</h2><button type="button" class="no" aria-label="Close"><svg class="x" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2a1813" d="M0 0h1v1h-1zM6 0h1v1h-1zM0 1h2v1h-2zM5 1h2v1h-2zM1 2h2v1h-2zM4 2h2v1h-2zM2 3h3v1h-3zM1 4h2v1h-2zM4 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM0 6h1v1h-1zM6 6h1v1h-1z"/></svg></button></div>
+<div class="txt" tabindex="0" role="group" aria-labelledby="t2"><div class="two">
+<div><h3>Effort, reward and depression</h3><p>Over three weeks of escitalopram treatment, the brain’s response to high rewards (in the ventral tegmental area and dorsal raphe) increased in patients with depression, but not in healthy controls. There was no placebo group, so this can’t be attributed to the drug itself.</p><p class="ref"><b>Hajrić, M.</b>, Sittenberger, E., Dommes, L., Bosch, J. E., Beschoner, P., Geiser, F., Stingl, J. C., &amp; Viviani, R. (2026). <i>An fMRI phenotype of reward in effort expenditure in the VTA and dorsal raphe: A longitudinal study of depression under escitalopram treatment</i>. medRxiv. <a href="https://doi.org/10.64898/2026.07.24.26358864">https://doi.org/10.64898/2026.07.24.26358864</a></p></div>
+<div><h3>When do people turn to others?</h3><p>People preferred to regulate mild emotions alone, but this preference weakened as emotions became more intense. Help from others was not more effective than regulating alone.</p><p class="ref"><b>Hajrić, M.</b>, &amp; Morawetz, C. (2026). <i>When do people turn to others? Rising emotional intensity reduces the preference for regulating alone</i>. PsyArXiv. <a href="https://doi.org/10.31234/fuddf">https://doi.org/10.31234/fuddf</a></p></div>
+<div><h3>Wired to regulate</h3><p>Brain connectivity at rest predicted how well people could rethink a situation or distract themselves, and which of the two they tended to choose. The most predictive connections differed between the two strategies.</p><p class="ref">Morawetz, C., <b>Hajrić, M.</b>, Rammensee, R. A., Berboth, S., &amp; Basten, U. (2025). Wired to regulate: Brain connectivity predicts emotion regulation capacity and tendency. <i>Human Brain Mapping</i>, <i>46</i>(16), Article e70400. <a href="https://doi.org/10.1002/hbm.70400">https://doi.org/10.1002/hbm.70400</a></p></div>
+<div><h3>Alone or together?</h3><p>People chose another person’s help more often when they expected intense emotions, although it was not more effective on average. Brain activity differed from regulating alone only once that person’s input had to be processed, not during the choice.</p><p class="ref">Morawetz, C., Berboth, S., <b>Hajrić, M.</b>, &amp; Tusche, A. (2026). <i>Alone or together? Neural dynamics of choosing and implementing interpersonal reappraisal</i> [Manuscript submitted for publication]. Department of Psychology, University of Innsbruck.</p></div>
+</div>
+<h3 class="prep">In preparation</h3><ul class="dot ref">
+<li><b>Hajrić, M.</b>, Maunz, L., &amp; Seetahul, Y. <i>A two-stage individual-participant-data continuous-time meta-analysis on emotion regulation strategies and emotional state in daily life</i>. Preregistered; data collection under way.</li>
+<li><b>Hajrić, M.</b>, &amp; Seetahul, Y. <i>The impact of video games on emotion regulation: A meta-analysis</i>.</li>
+<li><b>Hajrić, M.</b>, Roth, M., &amp; Viviani, R. <i>Resting-state effective connectivity of anticipatory and consummatory anhedonia</i>.</li></ul>
+</div><button type="button" class="nx" data-open="experience">Next: Experience</button></section>
+
+<section class="pop px long" id="experience" role="dialog" aria-labelledby="t3" hidden><div class="top"><h2 id="t3" tabindex="-1">Experience</h2><button type="button" class="no" aria-label="Close"><svg class="x" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2a1813" d="M0 0h1v1h-1zM6 0h1v1h-1zM0 1h2v1h-2zM5 1h2v1h-2zM1 2h2v1h-2zM4 2h2v1h-2zM2 3h3v1h-3zM1 4h2v1h-2zM4 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM0 6h1v1h-1zM6 6h1v1h-1z"/></svg></button></div>
+<div class="txt" tabindex="0" role="group" aria-labelledby="t3">
+<div class="job"><p class="soft">10/2021 – 05/2026</p><div><h3>University Assistant (PhD Researcher)</h3><p class="soft">Department of Clinical Psychology II, University of Innsbruck, Innsbruck, Austria</p><ul class="dot">
+<li>Designed and programmed behavioral, fMRI and skin-conductance experiments on emotion regulation and depression.</li>
+<li>Operated MRI scanners independently, following MR safety procedures.</li>
+<li>Collected and analyzed behavioral, physiological and fMRI data (mixed-effects, Bayesian and multivariate models).</li>
+<li>Leading two meta-analyses based on systematic reviews.</li>
+<li>Received €6,000 in Early Stage Funding and ran an independent fMRI study at Freie Universität Berlin (2024).</li>
+<li>Coordinated more than ten student assistants and interns, and conducted PsychoPy workshops for students.</li></ul></div></div>
+<div class="job"><p class="soft">03/2022 – 06/2025</p><div><h3>Lecturer</h3><p class="soft">University of Innsbruck, Innsbruck, Austria</p><ul class="dot"><li>Independently designed and taught two bachelor-level courses, in person and online: “Introduction to Neuroimaging: Structural and Functional Techniques” and “Neuroimaging of Personality.”</li></ul></div></div>
+<div class="job"><p class="soft">10/2020 – 01/2021</p><div><h3>Tutor (Statistics)</h3><p class="soft">Karl-Franzens-University, Graz, Austria</p><ul class="dot"><li>Taught students how to run statistical analyses in SPSS, interpret data and write up results.</li></ul></div></div>
+<div class="job"><p class="soft">01/2019 – 05/2019</p><div><h3>Student Intern</h3><p class="soft">Educational Neuroscience Lab, Karl-Franzens-University, Graz, Austria</p><ul class="dot"><li>Developed and ran a pilot study within an ongoing research project on implicit cognition.</li></ul></div></div>
+</div><button type="button" class="nx" data-open="education">Next: Education</button></section>
+
+<section class="pop px long" id="education" role="dialog" aria-labelledby="t4" hidden><div class="top"><h2 id="t4" tabindex="-1">Education</h2><button type="button" class="no" aria-label="Close"><svg class="x" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2a1813" d="M0 0h1v1h-1zM6 0h1v1h-1zM0 1h2v1h-2zM5 1h2v1h-2zM1 2h2v1h-2zM4 2h2v1h-2zM2 3h3v1h-3zM1 4h2v1h-2zM4 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM0 6h1v1h-1zM6 6h1v1h-1z"/></svg></button></div>
+<div class="txt" tabindex="0" role="group" aria-labelledby="t4">
+<div class="job"><p class="soft">10/2021 – present (expected 10/2027)</p><div><h3>PhD, Psychology</h3><p class="soft">University of Innsbruck, Innsbruck, Austria | Department of Clinical Psychology II</p><ul class="dot"><li>Dissertation: “Affective processing and clinically relevant aspects of adaptive and pathological emotional functioning”</li></ul></div></div>
+<div class="job"><p class="soft">10/2017 – 03/2021</p><div><h3>MSc, Psychology</h3><p class="soft">Karl-Franzens-University, Graz, Austria</p><ul class="dot"><li>Thesis: “The impact of manipulating the physical component of dynamic imagery task on motor performance” (TMS virtual-lesion study, in collaboration with the Medical University of Graz)</li></ul></div></div>
+<div class="job"><p class="soft">10/2011 – 01/2016</p><div><h3>BSc, Psychology</h3><p class="soft">University of Novi Sad, Novi Sad, Serbia</p><ul class="dot"><li>Completed a course in practicing clinical psychology (chronic psychosis and depression); member of the psychology students’ club “TraNSfer.”</li></ul></div></div>
+<div class="two" style="margin-top:18px"><div><h3>Certificates</h3><ul class="dot"><li>Good Clinical Practice, ICH E6(R3) (2026)</li><li>ISO 13485 and MDR course (2026)</li><li>MR safety (2023 and 2024)</li><li>MR scanner certification, Siemens (2022)</li></ul></div>
+<div><h3>Awards</h3><ul class="dot"><li>Early Stage Funding, €6,000 (2024)</li><li>ECNP Excellence Award for an Early Career Scientist (2022)</li><li>Third place: Science Slam, Blitz Talk and Poster, PScience Day (2022 and 2023)</li></ul></div></div>
+</div><button type="button" class="nx" data-open="skills">Next: Skills</button></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),room=$('room'),pops=[...document.querySelectorAll('.pop')];let from=null;
+const mark=h=>{try{history.replaceState(null,'',h||location.pathname+location.search)}catch{}};
+const show=id=>{for(const p of pops)p.hidden=p.id!==id;room.classList.add('open');$('head').inert=$('menu').inert=$('lights').inert=true;$(id).querySelector('.txt').scrollTop=0;$(id).querySelector('h2').focus({preventScroll:true});$(id).scrollIntoView({block:'nearest'});mark('#'+id)};
+const hide=()=>{const o=pops.find(p=>!p.hidden);if(!o)return;o.hidden=true;room.classList.remove('open');$('head').inert=$('menu').inert=$('lights').inert=false;mark('');(document.querySelector(`.bub[data-open=${o.id}]`)||from)?.focus({preventScroll:true})};
+/* lights come on by themselves at dusk; a click switches one the other way */
+const bulbs=[...$('lights').querySelectorAll('.lamp,.home')],light=()=>{for(const b of bulbs){const on=!room.classList.contains('day')!==!!b.dataset.flip;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
+$('lights').addEventListener('click',e=>{const b=e.target.closest('.lamp,.home');if(!b)return;b.dataset.flip=b.dataset.flip?'':'1';light()});room.addEventListener('scene',light);light();
+/* from time to time the flag goes up and Mirna comes out to fetch the mail; a click on the letterbox calls her at once */
+const mini=$('mini'),post=$('post'),door=$('door'),still=matchMedia('(prefers-reduced-motion:reduce)');
+let todo=[],called=false,pause=55;                                            // pause: beats of 120 ms until she comes out again
+const visit=()=>{const s=[],add=(n,o)=>{for(let i=0;i<n;i++)s.push(typeof o==='function'?o(i):o)},spot=i=>({x:85-i,r:10-Math.round(i*7/13)});
+ add(called?4:16,{b:1});add(4,{b:1,open:1});add(4,{b:1,open:1,x:85,r:10,f:0,d:-1});
+ add(13,i=>({b:1,open:1,...spot(i),f:1+i%2,d:-1}));add(3,{b:1,open:1,...spot(13),f:0,d:-1});add(5,{b:2,open:1,...spot(13),f:3,d:-1});
+ add(4,{open:1,...spot(13),f:4,d:-1});add(6,i=>({open:1,...spot(13),f:i%2?4:7,d:-1}));add(7,{open:1,...spot(13),f:4,d:-1});
+ add(13,i=>({open:1,...spot(13-i),f:5+i%2,d:1}));add(3,{open:1,x:85,r:10,f:4,d:1});add(4,{open:1});add(1,{});return s};
+const show2=o=>{post.style.setProperty('--f',o.b||0);door.classList.toggle('open',!!o.open);mini.classList.toggle('out','x' in o);
+ if('x' in o){mini.style.setProperty('--at',o.x);mini.style.setProperty('--r',o.r);mini.style.setProperty('--f',o.f);mini.style.setProperty('--d',o.d)}};
+setInterval(()=>{if(document.hidden||!called&&(still.matches||room.classList.contains('calm')))return;
+ if(!todo.length){if(!called&&--pause>0)return;todo=visit();pause=300+Math.floor(Math.random()*250)}
+ show2(todo.shift());if(!todo.length)called=false},120);
+post.addEventListener('click',()=>{if(!called){called=true;if(todo.length>70)todo=[]}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)return show(b.dataset.open);const q=e.target.closest('#still');if(q){q.setAttribute('aria-pressed',room.classList.toggle('calm'));return}if(e.target.closest('.no')||!e.target.closest('.pop,a'))hide()});
+addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+const start=()=>{const id=location.hash.slice(1);if(pops.some(p=>p.id===id))show(id)};addEventListener('hashchange',start);start();
+}
+</script>
+</body>
+</html>
