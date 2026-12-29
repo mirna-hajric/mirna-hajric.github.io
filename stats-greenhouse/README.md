@@ -16,7 +16,7 @@ To update the app later, upload the changed files again in the same way.
 
 ## What is in here
 
-- `index.html`, `style.css`, `app.js`: the page, its look and how it works. The "About this app" text is in `index.html`.
+- `index.html`, `style.css`, `app.js`: the page, its look and how it works. The "About this app" text is in `index.html`; the welcome screen shows the same text.
 - `character.js`: the pixel character and all clothes.
 - `items.js`: plants, lights, decorations and animals, with their prices.
 - `world.js`: the greenhouse, landscape, weather and light.

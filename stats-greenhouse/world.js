@@ -11,13 +11,13 @@ const PAL={
  dusk:{sky:['#2a2340','#553655','#94504f','#d07d50','#f0b468'],far:['#6a5070','#573f5e'],mid:['#453452','#3a2b45'],tree:['#2b2c30','#1f2024'],glass:'rgba(240,190,150,.13)',tint:'rgba(70,24,40,.14)',glow:.8},
  day:{sky:['#6fa9c9','#8dc0d5','#aed4dc','#cfe5df','#efeed4'],far:['#93a9b8','#7f95a8'],mid:['#6e8794','#5f7784'],tree:['#355545','#294438'],glass:'rgba(230,250,245,.2)',tint:null,glow:.45}};
 const GROUND={winter:{night:['#4c556e','#414a63','#38405a'],dusk:['#b795a0','#9c7e90','#836a80'],day:['#eef2f0','#d8e2e4','#c0cfd6']},spring:{night:['#2f4a3a','#273f33','#20352c'],dusk:['#6a6a48','#58583f','#484936'],day:['#8fb866','#7ea758','#6d954c']},summer:{night:['#2c4634','#243b2c','#1d3126'],dusk:['#6a653e','#585536','#48472f'],day:['#7faa50','#6f9945','#5f873b']},autumn:{night:['#4a4034','#3f362d','#342d27'],dusk:['#8a5f3c','#744f34','#5f412d'],day:['#c39a56','#ad8447','#94703c']}};
-const S={canvas:null,g:null,w:0,h:0,scale:4,tod:'night',season:'winter',level:0,placed:[],look:null,mode:'home',pad:{r:0,b:0},cam:0,t:0,calm:false,sel:null,point:null,me:{x:0,y:20,tx:0,ty:20,face:1,step:0},fx:[],drops:[],paid:0,base:null,front:null,stageOf:()=>2,dryOf:()=>0};
+const S={canvas:null,g:null,w:0,h:0,scale:4,tod:'night',season:'winter',level:0,placed:[],look:null,mode:'home',pad:{r:0,b:0},cam:0,air:0,t:0,calm:false,sel:null,point:null,me:{x:0,y:20,tx:0,ty:20,face:1,step:0},fx:[],drops:[],paid:0,base:null,front:null,stageOf:()=>2,dryOf:()=>0};
 const half=()=>HALF[S.level];
 const roofTop=x=>{const u=Math.min(1,Math.abs(x)/half());return -WALL-Math.round((30+S.level*5)*(1-u**1.9))};
 function sizeUp(){
  const r=S.canvas.parentElement.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width||!r.height)return;
  const vw=r.width-S.pad.r,vh=r.height-S.pad.b;
- const need=S.mode==='out'?150:166;
+ const need=S.mode==='out'?150:166+S.air; // air: more sky, for the title on the welcome screen
  let k=Math.min(vw/(S.mode==='out'?120:HALF[0]*2+6),vh/need);k=Math.max(1,Math.floor(k*d)/d);
  S.scale=k;S.w=Math.ceil(r.width/k);S.h=Math.ceil(r.height/k);S.vw=vw/k;S.vh=vh/k;
  S.canvas.width=S.w;S.canvas.height=S.h;S.canvas.style.width=S.w*k+'px';S.canvas.style.height=S.h*k+'px';
@@ -33,7 +33,7 @@ function paintBase(){
  for(let y=0;y<S.h;y++)for(let x=0;x<S.w;x++){const f=Math.min(.999,Math.max(0,y/(hz-8)))*last,k=Math.floor(f),q=sky[Math.min(last,k+(f-k>bay(x,y)?1:0))],i=(y*S.w+x)*4;im.data[i]=q[0];im.data[i+1]=q[1];im.data[i+2]=q[2];im.data[i+3]=255}
  p.putImageData(im,0,0);
  if(S.tod!=='day')for(let i=0;i<S.w*S.h/900;i++){p.fillStyle=R()<.3?'#fff6da':'#b9bfcc';p.fillRect(R()*S.w|0,R()*hz*.7|0,R()<.12?2:1,1)}
- if(S.tod==='night'){const mx=S.vw*.86|0,my=Math.max(16,S.h*.1)|0;for(let y=-8;y<=8;y++)for(let x=-8;x<=8;x++){if(x*x+y*y<=60&&(x-4)**2+(y+2)**2>44){p.fillStyle=x<-2?'#fff6da':'#e6dcb8';p.fillRect(mx+x,my+y,1,1)}}}
+ if(S.tod==='night'){const mx=S.vw*(S.air?.92:.86)|0,my=S.air?S.gy-104:Math.max(16,S.h*.1)|0;for(let y=-8;y<=8;y++)for(let x=-8;x<=8;x++){if(x*x+y*y<=60&&(x-4)**2+(y+2)**2>44){p.fillStyle=x<-2?'#fff6da':'#e6dcb8';p.fillRect(mx+x,my+y,1,1)}}}
  const ridge=(amp,step,c0,off,sn)=>{const r=rnd(off);let x=-20;while(x<S.w+30){const w=step*(.7+r()*.7),h=amp*(.55+r()*.6);for(let i=-w|0;i<w;i++){const t=1-Math.abs(i)/w,top=Math.round(h*t+(r()-.5)*1.4);for(let j=0;j<top;j++){const y=hz-j,lit=i<0;p.fillStyle=sn&&j>h*.66+((i*7)%5)?(lit?mix(c0[0],'#ffffff',.3):mix(c0[1],'#ffffff',.16)):c0[lit?0:1];p.fillRect(x+w+i|0,y,1,1)}}x+=w*1.25}};
  ridge(Math.min(64,S.h*.3),42,P.far,21,1);ridge(Math.min(30,S.h*.16),30,P.mid,33,0);
  p.fillStyle=gr[2];p.fillRect(0,hz-1,S.w,S.h);
