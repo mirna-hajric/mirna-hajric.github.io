@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stats greenhouse</title>
+<meta name="description" content="A cosy pixel-art app for learning statistics. Make a character, answer short questions and grow your own greenhouse.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="world"><canvas id="scene" tabindex="0" role="img" aria-label="Your greenhouse. Use the arrow keys to walk and Enter to touch what is next to you."></canvas></div>
+<div id="stage" hidden><canvas id="big" role="img" aria-label="Your character"></canvas></div>
+<header id="hud" hidden><div class="chip"><b id="who"></b><span class="seeds"><i data-ic="seed"></i><span id="bal">0</span></span></div><div class="tools"><button id="opts" class="sq" type="button" aria-label="Options"><i data-ic="gear"></i></button><button id="info" class="sq" type="button" aria-label="About this app"><i data-ic="info"></i></button><button id="calm" class="sq" type="button"></button></div></header>
+<nav id="nav" hidden aria-label="Menu"><button type="button" data-go="learn"><i data-ic="book"></i>Learn</button><button type="button" data-go="shop"><i data-ic="bag"></i>Shop</button><button type="button" data-go="wear"><i data-ic="shirt"></i>Wardrobe</button><button type="button" data-go="deco"><i data-ic="hand"></i>Decorate</button></nav>
+<section id="panel" class="px" hidden aria-labelledby="pt"><div class="top"><h1 id="pt" tabindex="-1"></h1><span class="seeds" id="pbal"></span><button type="button" class="sq plain" id="close" aria-label="Close"><i data-ic="x"></i></button></div><div id="tabs" role="group" aria-label="Sections"></div><div id="body"></div><div id="foot"></div></section>
+<aside id="tour" class="px" hidden aria-live="polite"></aside><dialog id="about" class="px" aria-labelledby="at"><div class="top"><h1 id="at">About this app</h1><button type="button" class="sq plain" id="shut" aria-label="Close"><i data-ic="x"></i></button></div><div class="say">
+<p>Hi, and welcome to my greenhouse!</p>
+<p>I’m a PhD student in Psychology, and this app is a hobby project of mine. I first created it on 30 December 2026.</p>
+<p>Statistics and academia haven’t always come easily to me. There was a time when both caused me quite a lot of stress. I made this app for Psychology students who may be facing the same struggles I did when I first started.</p>
+<p>I hope you enjoy it!</p>
+<p>You can find out more about me on my website: <a href="https://mirna-hajric.github.io/" target="_blank" rel="noopener">mirna-hajric.github.io</a></p></div></dialog>
+<div id="lesson" hidden></div><div id="toast" role="status"></div>
+<script src="character.js"></script><script src="items.js"></script><script src="world.js"></script><script src="practice.js"></script><script src="lessons/lesson-what-are-data.js"></script><script src="save.js"></script><script src="app.js"></script>
+</body></html>

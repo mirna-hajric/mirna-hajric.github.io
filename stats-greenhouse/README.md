@@ -1,0 +1,28 @@
+# Stats greenhouse
+
+A cosy pixel-art app for learning statistics. Make a character, answer short questions, earn seeds and grow a greenhouse.
+
+To try it, unzip the folder and open `index.html` in a browser.
+
+## Put it online with GitHub Pages
+
+1. On GitHub, create a new public repository called `stats-greenhouse`.
+2. Choose "uploading an existing file" and drag in everything that is inside this folder, including the `fonts` and `lessons` folders. `index.html` must be at the top level.
+3. Press "Commit changes".
+4. Open Settings, then Pages. Under "Branch", choose `main` and `/ (root)`, and save.
+5. After a few minutes the app is at `https://YOUR-NAME.github.io/stats-greenhouse/`.
+
+To update the app later, upload the changed files again in the same way.
+
+## What is in here
+
+- `index.html`, `style.css`, `app.js`: the page, its look and how it works. The "About this app" text is in `index.html`.
+- `character.js`: the pixel character and all clothes.
+- `items.js`: plants, lights, decorations and animals, with their prices.
+- `world.js`: the greenhouse, landscape, weather and light.
+- `practice.js`: the short practice questions.
+- `lessons/`: the full lessons.
+- `save.js`: saving and loading copies.
+- `fonts/`: Jersey 10 and VT323, both under the SIL Open Font License.
+
+There is no account and no server. Each person's progress is stored in their own browser.
