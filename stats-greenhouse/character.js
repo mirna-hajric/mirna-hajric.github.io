@@ -3,14 +3,14 @@
 window.PIXEL=(()=>{
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-// colour ramp: 0 outline, 1 shade, 2 base, 3 light, 4 highlight
+// color ramp: 0 outline, 1 shade, 2 base, 3 light, 4 highlight
 const ramp=c=>[mix(c,'#140e12',.78),mix(c,'#1c1428',.36),c,mix(c,'#fff0d0',.24),mix(c,'#fff6e0',.48)];
 class Px{
  constructor(w,h,ox=0,oy=0){this.w=w;this.h=h;this.ox=ox;this.oy=oy;this.a=new Array(w*h).fill(null)}
  set(x,y,c){x=Math.round(x)+this.ox;y=Math.round(y)+this.oy;if(x>=0&&y>=0&&x<this.w&&y<this.h)this.a[y*this.w+x]=c;return this}
  get(x,y){x+=this.ox;y+=this.oy;return x>=0&&y>=0&&x<this.w&&y<this.h?this.a[y*this.w+x]:null}
  rect(x,y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)this.set(x+i,y+j,c);return this}
- // rows of characters: digits index the ramp, letters index extra colours, . is empty
+ // rows of characters: digits index the ramp, letters index extra colors, . is empty
  str(x,y,rows,r,ex={}){rows.forEach((s,j)=>[...s].forEach((k,i)=>{if(k!=='.')this.set(x+i,y+j,ex[k]??r[k])}));return this}
  ell(cx,cy,rx,ry,f){for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const u=(x-cx)/(rx+.3),v=(y-cy)/(ry+.3);if(u*u+v*v<=1)this.set(x,y,typeof f==='function'?f(u,v,x,y):f)}return this}
  line(x0,y0,x1,y1,c){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++)this.set(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c);return this}
@@ -26,7 +26,7 @@ const CREAM='#f3e4c8',DARK='#1d1210',GOLD='#d9a441',RED='#a84a28';
 
 const SKIN=[['Porcelain','#fbe3cf'],['Peach','#f7d5b1'],['Warm sand','#efc09a'],['Honey','#dfa878'],['Caramel','#c98d5e'],['Amber','#b07446'],['Chestnut','#8f5a36'],['Cocoa','#6f4329'],['Espresso','#53311f'],['Moss sprite','#a5c795']];
 const HAIRC=[['Chestnut','#7a4a2e'],['Black','#34303c'],['Dark brown','#4f3222'],['Copper','#b5562c'],['Honey blond','#d3a04e'],['Platinum','#e9dcb8'],['Silver','#a9adb8'],['Auburn','#7f2f28'],['Sage','#6f9070'],['Teal','#357a78'],['Lilac','#a58acb',40],['Rose','#d9798f',40],['Midnight blue','#3b4c8c',40],['Moonlight','#cfe6ea',60]];
-const EYEC=[['Teal','#2fa39a'],['Brown','#7a4a2a'],['Dark brown','#3d261c'],['Blue','#3f7fc4'],['Grey','#7d8694'],['Green','#4f8f42'],['Hazel','#a07a32'],['Amber','#d08a28'],['Violet','#8a62c0'],['Navy','#2d3f78'],['Ruby','#c23b48',40],['Gold','#e8c02e',40]];
+const EYEC=[['Teal','#2fa39a'],['Brown','#7a4a2a'],['Dark brown','#3d261c'],['Blue','#3f7fc4'],['Gray','#7d8694'],['Green','#4f8f42'],['Hazel','#a07a32'],['Amber','#d08a28'],['Violet','#8a62c0'],['Navy','#2d3f78'],['Ruby','#c23b48',40],['Gold','#e8c02e',40]];
 const DYES=[['Pine','#3f6660'],['Rust','#a84a28'],['Ink','#38343f'],['Cream','#e6d6b4'],['Mustard','#cf9434'],['Berry','#8a3348'],['Denim','#47658f'],['Moss','#6b7a3a'],['Plum','#66477a'],['Rose','#cf7f86'],['Sky','#7fb0c4'],['Walnut','#6b4129']];
 const c=i=>DYES[i][1];
 
@@ -172,7 +172,7 @@ const FACE=[
 ['Rosy cheeks',p=>p.rect(6,14,2,1,'#e58a80').rect(12,14,2,1,'#e58a80')],
 ['Plaster',p=>p.rect(11,14,3,1,'#f0d9b0').set(12,14,'#c98a70')],
 ['Sunglasses',p=>p.rect(6,12,3,2,'#17141c').rect(11,12,3,2,'#17141c').rect(9,12,2,1,'#17141c').set(6,12,'#5a5f78').set(11,12,'#5a5f78')],
-['Moustache',(p,t,sk,h)=>p.rect(8,14,4,1,h[1]).set(7,15,h[1]).set(12,15,h[1])],
+['Mustache',(p,t,sk,h)=>p.rect(8,14,4,1,h[1]).set(7,15,h[1]).set(12,15,h[1])],
 ['Beard',(p,t,sk,h)=>p.str(6,13,['1......1','11....11','.111111.','..2222..'],h)],
 ['Star sticker',p=>p.set(12,14,'#f2cf6a').set(13,13,'#f2cf6a').set(13,14,'#f2cf6a').set(13,15,'#f2cf6a')],
 ['Whiskers',p=>p.set(5,14,'#3a2a22').set(6,14,'#3a2a22').set(13,14,'#3a2a22').set(14,14,'#3a2a22').set(9,14,'#c46a6a').set(10,14,'#c46a6a')],
@@ -214,13 +214,13 @@ const HELD=[
 ];
 const opt=(a,priceAt,dyeAt)=>a.map((o,i)=>({i,name:o[0],price:o[priceAt]||0,dye:o[dyeAt]}));
 const dyeOf=d=>d===undefined||d===null?null:typeof d==='string'?d:c(d);
-// what the player can choose; colour = which list tints it
+// what the player can choose; color = which list tints it
 const SLOTS={
  skin:{n:'Skin',opts:SKIN.map(([name,hex],i)=>({i,name,hex,price:0}))},
  hair:{n:'Hair',opts:HAIR.map((o,i)=>({i,name:o[0],price:o[3]||0})),color:'hairC'},
- hairC:{n:'Hair colour',opts:HAIRC.map(([name,hex,price=0],i)=>({i,name,hex,price}))},
+ hairC:{n:'Hair color',opts:HAIRC.map(([name,hex,price=0],i)=>({i,name,hex,price}))},
  eyes:{n:'Eyes',opts:EYES.map((name,i)=>({i,name,price:0})),color:'eyesC'},
- eyesC:{n:'Eye colour',opts:EYEC.map(([name,hex,price=0],i)=>({i,name,hex,price}))},
+ eyesC:{n:'Eye color',opts:EYEC.map(([name,hex,price=0],i)=>({i,name,hex,price}))},
  shirt:{n:'Shirt',opts:opt(SHIRT,3,2),color:'dye'},
  jacket:{n:'Jacket',opts:opt(JACKET,3,2),color:'dye'},
  pants:{n:'Bottoms',opts:opt(PANTS,3,2),color:'dye'},

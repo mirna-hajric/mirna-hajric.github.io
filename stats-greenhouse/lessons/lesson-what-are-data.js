@@ -172,10 +172,10 @@ const STEPS=[
 {k:'parts',pic:'shelf',h:'You just made data',t:S=>S.c.hit?'':'<p><strong>Data</strong> are facts you write down about things you have looked at. A table keeps them tidy, and its parts have names.</p>'},
 {k:'ask',id:'q1',name:'Spot a variable',pic:'shelf',h:'Which of these is a variable?',t:'<p>Think of your notebook.</p>',table:book(),o:[
  ['Plant 3',0,'Plant 3 is one of the things you looked at, so it is a case. A variable is something you note about every plant.'],
- ['Flower colour',1,'You noted it for every plant, and it can differ from plant to plant.'],
- ['Red',0,'Red is what you wrote down for plants 1 and 4, so it is a value. The variable is flower colour.']],
+ ['Flower color',1,'You noted it for every plant, and it can differ from plant to plant.'],
+ ['Red',0,'Red is what you wrote down for plants 1 and 4, so it is a value. The variable is flower color.']],
  v:{pic:'people',h:'A teacher notes how each student travels to school. Which one is the variable?',o:[
- ['Way of travelling',1,'It is noted for every student, and it can differ from one to the next.'],
+ ['Way of traveling',1,'It is noted for every student, and it can differ from one to the next.'],
  ['By bus',0,'“By bus” is what the teacher writes down for one student, so it is a value.'],
  ['One of the students',0,'A student is one of the things being looked at, so that is a case.']]}},
 {k:'ask',id:'q2',name:'Add a case',pic:'five',h:'You buy a fifth plant. What changes in your table?',table:book(),o:[
@@ -205,23 +205,23 @@ const STEPS=[
  ['One school',1,'Each row describes a school. A case is not always a person.']]}},
 {k:'ask',id:'q5',name:'Plan a small study',pic:'study',h:'Do plants under a lamp grow more leaves?',t:'<p>A study starts with a question like this one. You put some plants under a lamp and leave others without. After a month, what do you need to write down for every plant?</p>',o:[
  ['If it had a lamp, and its number of leaves',1,'Your question connects these two variables, so you need both for every plant.'],
- ['Its number of leaves, and its flower colour',0,'Then you could not tell which plants had a lamp. Your question is about the lamp and the leaves.'],
- ['If it had a lamp, and its flower colour',0,'Then you could not tell which plants grew more leaves. Your question is about the lamp and the leaves.']],
+ ['Its number of leaves, and its flower color',0,'Then you could not tell which plants had a lamp. Your question is about the lamp and the leaves.'],
+ ['If it had a lamp, and its flower color',0,'Then you could not tell which plants grew more leaves. Your question is about the lamp and the leaves.']],
  v:{pic:'people',h:'Do students who sleep longer remember more words? What do you need to write down for every student?',o:[
  ['Words remembered, and age',0,'Then you would not know how long each student slept.'],
  ['Hours of sleep, and words remembered',1,'The question connects these two variables, so you need both for every student.'],
- ['Hours of sleep, and favourite subject',0,'Then you would not know how many words each student remembered.']]}}
+ ['Hours of sleep, and favorite subject',0,'Then you would not know how many words each student remembered.']]}}
 ];
 // what to fill in: plants 2 to 4, two facts each
 const TASK=[[1,0,[5,6,7]],[1,1,['red','yellow','blue']],[2,0,[2,3,4]],[2,1,['red','yellow','blue']],[3,0,[4,5,6]],[3,1,['red','yellow','blue']]];
-const CARDS=[['Number of leaves',0,'You can count leaves, and 6 leaves are 2 more than 4.'],['Flower colour',1,'Red is not more or less than blue. It is just a different group.'],['Height in centimetres',0,'You can measure it, and say how much taller one plant is.'],['Clay pot or plastic pot',1,'Each plant belongs to one of the two groups.']];
+const CARDS=[['Number of leaves',0,'You can count leaves, and 6 leaves are 2 more than 4.'],['Flower color',1,'Red is not more or less than blue. It is just a different group.'],['Height in centimeters',0,'You can measure it, and say how much taller one plant is.'],['Clay pot or plastic pot',1,'Each plant belongs to one of the two groups.']];
 const custom={
 record:{ok:K=>(K.S.c.n||0)>=6,
- html(K){const n=K.S.c.n||0,q=TASK[n];return(q?`<p class="tag">Plant ${q[0]+1}: ${q[1]?'what colour is its flower?':'how many leaves does it have?'}</p><div class="chips">${q[2].map(v=>`<button type="button" class="chip" data-v="${v}">${v}</button>`).join('')}</div>`+(K.S.c.miss?K.fb(0,'Look again',q[1]?'Look at the flower on top of the plant with the arrow.':'Count the leaves on both sides of the stem, on the plant with the arrow.'):''):K.fb(1,'Your notebook is full','You looked at four plants and wrote down two facts about each one.'))+K.table(book(n+2),q?{now:[q[0],q[1]]}:{})},
+ html(K){const n=K.S.c.n||0,q=TASK[n];return(q?`<p class="tag">Plant ${q[0]+1}: ${q[1]?'what color is its flower?':'how many leaves does it have?'}</p><div class="chips">${q[2].map(v=>`<button type="button" class="chip" data-v="${v}">${v}</button>`).join('')}</div>`+(K.S.c.miss?K.fb(0,'Look again',q[1]?'Look at the flower on top of the plant with the arrow.':'Count the leaves on both sides of the stem, on the plant with the arrow.'):''):K.fb(1,'Your notebook is full','You looked at four plants and wrote down two facts about each one.'))+K.table(book(n+2),q?{now:[q[0],q[1]]}:{})},
  click(K,d){if(d.v===undefined)return;const c=K.S.c,q=TASK[c.n||0];if(String(PLANTS[q[0]][q[1]])===d.v){c.n=(c.n||0)+1;c.miss=0;return c.n<6?'.chip':0}c.miss=1;return`[data-v="${d.v}"]`}},
 parts:{ok:K=>{const f=K.S.c.f||{};return f.row&&f.col&&f.cell},
  html(K){const c=K.S.c,f=c.f||{},n=['row','col','cell'].filter(k=>f[k]).length,h=c.hit;let w='<p class="tag">Tap a plant’s name, a column heading and a single entry.</p>';
-  if(h){const[r,k]=h,V=['leaves','flower colour'];w=k<0?`<div class="word" role="status"><b>A row is a case</b>A case is one of the things you looked at. Here, every case is a plant. This one is plant ${r+1}.</div>`:r<0?`<div class="word" role="status"><b>A column is a variable</b>A variable is something you note about every case. It can differ from one case to the next. This one is ${k?'flower colour':'the number of leaves'}.</div>`:`<div class="word" role="status"><b>An entry is a value</b>A value is what you wrote down for one case. For plant ${r+1}, the value for ${V[k]} is ${PLANTS[r][k]}.</div>`;
+  if(h){const[r,k]=h,V=['leaves','flower color'];w=k<0?`<div class="word" role="status"><b>A row is a case</b>A case is one of the things you looked at. Here, every case is a plant. This one is plant ${r+1}.</div>`:r<0?`<div class="word" role="status"><b>A column is a variable</b>A variable is something you note about every case. It can differ from one case to the next. This one is ${k?'flower color':'the number of leaves'}.</div>`:`<div class="word" role="status"><b>An entry is a value</b>A value is what you wrote down for one case. For plant ${r+1}, the value for ${V[k]} is ${PLANTS[r][k]}.</div>`;
    w+=n<3?`<p class="tag">${n} of 3 found. Now tap ${!f.row?'a plant’s name':!f.col?'a column heading':'a single entry'}.</p>`:'<p class="tag">You found all three.</p>'}
   return w+K.table(book(),{tap:1,hit:h})},
  click(K,d){if(!d.cell)return;const c=K.S.c,[r,k]=d.cell.split(',').map(Number);c.hit=[r,k];c.f={...c.f,[k<0?'row':r<0?'col':'cell']:1};return`[data-cell="${d.cell}"]`}},

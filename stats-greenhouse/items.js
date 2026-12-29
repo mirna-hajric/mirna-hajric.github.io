@@ -1,5 +1,5 @@
 // Everything that can stand, hang or sit in the greenhouse. Each draw() paints one sprite.
-// where: pot (shelf, bench or floor), floor, hang (roof beam), wall (back glass). glow: [x, y, radius, colour] when lit.
+// where: pot (shelf, bench or floor), floor, hang (roof beam), wall (back glass). glow: [x, y, radius, color] when lit.
 window.ITEMS=(()=>{
 const {Px,ramp,mix}=PIXEL,D='#1d1210',GOLD='#d9a441',CR='#f3e4c8';
 const G=ramp('#5f8a3e'),GG=ramp('#3f7050'),LG=ramp('#8fb04a'),CLAY=ramp('#b5603a'),WOOD=ramp('#8a5a34'),IRON=ramp('#5a5560'),PINK=ramp('#d9798f'),VIO=ramp('#8a62b0'),RD=ramp('#b8402f'),YEL=ramp('#e8b93a'),BLU=ramp('#5f9fc4');
@@ -59,7 +59,7 @@ const CAT={};'fern snake cactus lavender monstera sunflower orchid flytrap ivy s
 const out={};for(const[id,[n,where,price,w,h,draw,glow,o={}]]of Object.entries(S))out[id]={id,n,where,price,w,h,draw,cat:CAT[id]||(o.pet?'pets':'decor'),glow:glow?(Array.isArray(glow[0])?glow:[glow]):[],...o};
 const cache={};
 // stage 0 is a sprout, 1 is half grown, 2 is fully grown
-// dry 1 to 3: the green parts fade to straw and sink towards the pot; the pot itself stays as it is
+// dry 1 to 3: the green parts fade to straw and sink toward the pot; the pot itself stays as it is
 const SOIL={bell:10,outlier:9,glowcap:8,pumpkin:0};
 const wilt=(p,o,dry)=>{const q=new Px(o.w,o.h),hang=o.where==='hang',base=o.h-(SOIL[o.id]??9),cx=o.w/2,fade=c=>{const[r,g,b]=PIXEL.hex(c);return mix(c,r+g+b<150?'#4a3420':'#a5803f',.2+.17*dry)};
  if(hang){for(let y=0;y<o.h;y++)for(let x=0;x<o.w;x++){const c=p.get(x,y);if(!c)continue;const[r,g]=PIXEL.hex(c);if(y>19&&y>o.h*(1-.09*dry)&&(x+y)%2)continue;q.set(x,y,g>=r?fade(c):c)}return q}

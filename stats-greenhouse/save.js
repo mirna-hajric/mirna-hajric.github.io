@@ -1,4 +1,4 @@
-// Copies of a greenhouse that people can keep or carry to another device. read() accepts nothing it does not recognise.
+// Copies of a greenhouse that people can keep or carry to another device. read() accepts nothing it does not recognize.
 window.SAVE=(()=>{
 const num=(v,lo,hi,d)=>typeof v==='number'&&isFinite(v)?Math.min(hi,Math.max(lo,v)):d,int=(v,lo,hi,d)=>Math.round(num(v,lo,hi,d)),obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const tame=(v,n=0)=>typeof v==='string'?!/[<>&"]/.test(v)&&v.length<400:v===null||typeof v==='number'||typeof v==='boolean'?true:n<8&&typeof v==='object'&&Object.entries(v).every(([k,x])=>tame(k)&&tame(x,n+1));

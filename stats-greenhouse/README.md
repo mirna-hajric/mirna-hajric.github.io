@@ -1,6 +1,6 @@
 # Stats greenhouse
 
-A cosy pixel-art app for learning statistics. Make a character, answer short questions, earn seeds and grow a greenhouse.
+A cozy pixel-art app for learning statistics. Make a character, answer short questions, earn seeds and grow a greenhouse.
 
 To try it, unzip the folder and open `index.html` in a browser.
 
