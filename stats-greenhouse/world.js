@@ -77,6 +77,8 @@ function glow(g,x,y,r,col='#f0b45a',a=1){const key=r+col;let c=glows[key];if(!c)
 const lit=(it,o)=>o.glow.length&&(o.always||o.cat==='plants'?S.stageOf(it)===2&&S.dryOf(it)<2||o.always:it.on!==false);
 const depth=it=>{const o=ITEMS[it.id];return o.flat?-1:o.where==='wall'?-100:o.where==='hang'?-60:it.y<0?-20+it.y/100:it.y};
 const box=it=>{const o=ITEMS[it.id];return o.where==='hang'||o.where==='wall'?[it.x-o.w/2|0,it.y,o.w,o.h]:[it.x-o.w/2|0,it.y-o.h+1,o.w,o.h]};
+// a drop on the pot: this plant has been watered
+const wet=(l,x,y)=>{for(const[a,c,w,k]of[[-1,-1,3,'#16222e'],[-1,0,3,'#16222e'],[-2,1,5,'#16222e'],[-2,2,5,'#16222e'],[-2,3,5,'#16222e'],[-1,4,3,'#16222e'],[0,0,1,'#cfeefa'],[0,1,1,'#9fdcf2'],[-1,2,3,'#7fd0f0'],[-1,3,3,'#5fb8e6'],[-1,2,1,'#f4fcff']]){l.fillStyle=k;l.fillRect(x+a,y+c,w,1)}};
 function draw(){
  const g=S.g;if(!S.w)return;if(!S.base)paintBase();g.imageSmoothingEnabled=false;g.drawImage(S.base,0,0);
  const X=cx(),Y=S.gy,P=PAL[S.tod];
@@ -92,6 +94,7 @@ function draw(){
    if(o.where==='floor'&&!o.flat||it.y>=0&&o.where==='pot'){l.fillStyle='rgba(15,8,8,.32)';l.fillRect(X+b[0]+2,Y+it.y-1,o.w-4,2)}
    const hop=o.pet&&!S.calm&&it.hop>S.t?-Math.abs(Math.round(Math.sin((it.hop-S.t)*9)*4)):0;
    const im=ITEMS.sprite(it.id,o.cat==='plants'?S.stageOf(it):2,on,S.dryOf(it));l.save();l.translate(X+b[0]+(it.f?o.w:0),Y+b[1]+hop);l.scale(it.f?-1:1,1);l.drawImage(im,0,0);l.restore();
+   if(o.cat==='plants'&&it.w&&!S.dryOf(it))wet(l,X+b[0]+(o.w>>1),Y+b[1]+(o.where==='hang'?12:o.h-7));
    if(o.cat==='lights'&&on)late.push([im,X+b[0]+(it.f?o.w:0),Y+b[1],it.f]);
    if(S.sel===it.u){l.fillStyle='#ffe6a0';const[x,y,w,h]=[X+b[0]-2,Y+b[1]-2,b[2]+4,b[3]+4];for(const[a,c]of[[0,0],[w-4,0],[0,h-1],[w-4,h-1]])l.fillRect(x+a,y+c,4,1);for(const[a,c]of[[0,0],[w-1,0],[0,h-4],[w-1,h-4]])l.fillRect(x+a,y+c,1,4)}
   }
@@ -102,7 +105,7 @@ function draw(){
   for(const it of S.placed){const o=ITEMS[it.id];if(!lit(it,o))continue;const b=box(it);for(const[x,y,r,c]of o.glow){const a=P.glow*(S.calm?1:.94+.06*Math.sin(S.t*3+it.x));glow(g,X+b[0]+(it.f?o.w-x:x),Y+b[1]+y,r,c,a)}}
  }
  weather(g,X,Y);
- if(S.mode==='home')for(const it of S.placed)if(S.dryOf(it)){const b=box(it),x=X+Math.round(it.x)-2,y=Y+b[1]-8+(ITEMS[it.id].where==='hang'?b[3]+9:S.dryOf(it)*2)+(!S.calm&&Math.floor(S.t*2)%2);for(const[a,c,w,k]of[[2,0,1,'#dff3fa'],[1,1,3,'#8fd0e6'],[0,2,5,'#8fd0e6'],[0,3,5,'#5f9fc4'],[1,4,3,'#5f9fc4']]){g.fillStyle='#16222e';g.fillRect(x+a-1,y+c,w+2,1);g.fillStyle=k;g.fillRect(x+a,y+c,w,1)}g.fillStyle='#16222e';g.fillRect(x+2,y-1,1,1);g.fillRect(x+1,y+5,3,1)}
+ if(S.mode==='home')for(const it of S.placed)if(S.dryOf(it)&&S.point?.u!==it.u){const b=box(it),x=X+Math.round(it.x)-2,y=Y+b[1]-8+(ITEMS[it.id].where==='hang'?b[3]+9:S.dryOf(it)*2)+(!S.calm&&Math.floor(S.t*2)%2);for(const[a,c,w,k]of[[2,0,1,'#dff3fa'],[1,1,3,'#8fd0e6'],[0,2,5,'#8fd0e6'],[0,3,5,'#5f9fc4'],[1,4,3,'#5f9fc4']]){g.fillStyle='#16222e';g.fillRect(x+a-1,y+c,w+2,1);g.fillStyle=k;g.fillRect(x+a,y+c,w,1)}g.fillStyle='#16222e';g.fillRect(x+2,y-1,1,1);g.fillRect(x+1,y+5,3,1)}
  if(S.mode==='home'&&S.point){const it=S.placed.find(p=>p.u===S.point.u),b=it&&box(it),o=it&&ITEMS[it.id],x=X+Math.round(it?it.x:S.point.x),y=Y+(it?b[1]-13:S.point.y)+(!S.calm&&Math.floor(S.t*3)%2);for(const[c,e]of[['#1d1210',1],['#f0b45a',0]]){g.fillStyle=c;g.fillRect(x-1-e,y-4-e,3+2*e,5+2*e);for(let j=0;j<4;j++)g.fillRect(x-3+j-e,y+1+j-(j?0:e),7-2*j+2*e,1+e)}}
  for(const d of S.fx){g.fillStyle=d.c;g.fillRect(X+Math.round(d.x),Y+Math.round(d.y),d.s||1,d.s||1)}
 }
@@ -141,8 +144,10 @@ function free(id){const o=ITEMS[id],hw=half(),t={id,x:0,y:0},ok=q=>{const a=box(
  for(const[y,s]of spots)for(const x of xs){if(s&&(x-o.w/2<s[0]-4||x+o.w/2>s[1]+4))continue;const q={...t,x,y};if(ok(q))return{x,y}}
  return snap({...t,x:Math.random()*hw-hw/2,y:o.where==='wall'?-50:20})}
 const toWorld=(ex,ey)=>{const r=S.canvas.getBoundingClientRect();return[(ex-r.left)/S.scale-cx(),(ey-r.top)/S.scale-S.gy]};
+const toScreen=(x,y)=>{const r=S.canvas.getBoundingClientRect();return[(x+cx())*S.scale+r.left,(y+S.gy)*S.scale+r.top]};
+const lookAt=x=>{S.cam=x;camClamp()};
 const hit=(x,y)=>[...S.placed].sort((a,b)=>depth(b)-depth(a)).find(it=>{const b=box(it);return x>=b[0]-2&&x<=b[0]+b[2]+2&&y>=b[1]-2&&y<=b[1]+b[3]+1});
 const burst=(x,y,cols,n=10,o={})=>{if(S.calm)n=Math.min(n,4);for(let i=0;i<n;i++)S.fx.push({x:x+(Math.random()-.5)*(o.w||12),y,vx:(Math.random()-.5)*(o.v||24),vy:-(o.up??20)-Math.random()*16,l:.5+Math.random()*.6,c:cols[i%cols.length],s:i%3?1:2,g:o.g})};
-return{S,sizeUp,draw,snap,free,hit,toWorld,box,burst,half,FLOOR,start(cv){S.canvas=cv;S.g=cv.getContext('2d');sizeUp();new ResizeObserver(()=>{sizeUp();draw()}).observe(cv.parentElement);requestAnimationFrame(frame)},
+return{S,sizeUp,draw,snap,free,hit,toWorld,toScreen,lookAt,box,burst,half,FLOOR,start(cv){S.canvas=cv;S.g=cv.getContext('2d');sizeUp();new ResizeObserver(()=>{sizeUp();draw()}).observe(cv.parentElement);requestAnimationFrame(frame)},
  refresh(){S.base=null;draw()},
  thumb(id,stage=2){return ITEMS.sprite(id,stage,true)}}})();

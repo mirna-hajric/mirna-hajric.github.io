@@ -12,7 +12,7 @@ function read(t){let j;try{j=JSON.parse(String(t).trim())}catch{return null}
  for(const s of Object.keys(L)){const i=int(d.look[s],0,L[s].opts.length-1,PIXEL.START[s]??0);out.look[s]=L[s].opts[i].price&&!out.wear[s+':'+i]?PIXEL.START[s]??0:i;const y=obj(d.look.dyes)[s];if(Number.isInteger(y)&&PIXEL.DYES[y])out.look.dyes[s]=y}
  for(const k of Object.keys(obj(d.items)))if(Object.hasOwn(ITEMS,k)){const n=int(d.items[k],0,99,0);if(n)out.items[k]=n}
  const count={};let u=1;const renum={};
- for(const p of d.placed.slice(0,600)){if(!p||!Object.hasOwn(ITEMS,p.id)||(count[p.id]=(count[p.id]||0)+1)>(out.items[p.id]||0))continue;renum[p.u]=u;out.placed.push({u:u++,id:p.id,x:int(p.x,-200,200,0),y:int(p.y,-100,60,10),on:p.on!==false,f:!!p.f,full:!!p.full,gift:!!p.gift,e:num(p.e,-1e6,1e6,0),w:plantTime(p.w),on2:p.on2})}
+ for(const p of d.placed.slice(0,600)){if(!p||!Object.hasOwn(ITEMS,p.id)||(count[p.id]=(count[p.id]||0)+1)>(out.items[p.id]||0))continue;renum[p.u]=u;out.placed.push({u:u++,id:p.id,x:int(p.x,-200,200,0),y:int(p.y,-100,60,10),on:p.on!==false,f:!!p.f,full:!!p.full,gift:!!p.gift,e:num(p.e,-1e6,1e6,0),w:p.w?plantTime(p.w):0,on2:p.on2})}
  for(const p of out.placed)if(renum[p.on2])p.on2=renum[p.on2];else delete p.on2;
  for(const k of Object.keys(obj(d.stash)))if(Object.hasOwn(ITEMS,k)&&Array.isArray(d.stash[k]))out.stash[k]=d.stash[k].slice(0,99).map(p=>({e:num(p?.e,-1e6,1e6,0),full:!!p?.full,gift:!!p?.gift,f:!!p?.f,on:p?.on!==false,age:num(p?.age,0,400*864e5,0)}));
  for(const k of Object.keys(obj(d.prog)))if(window.LESSONS&&Object.hasOwn(LESSONS,k)&&tame(d.prog[k]))out.prog[k]=d.prog[k];

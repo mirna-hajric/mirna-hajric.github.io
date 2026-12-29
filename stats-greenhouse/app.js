@@ -11,6 +11,7 @@ const IC={seed:ic(['...oo..','..oaao.','.oabao.','oabaao.','oaaaao.','.oaao..','
  x:ic(['##...##','###.###','.#####.','..###..','.#####.','###.###','##...##'],{'#':D}),xl:ic(['##...##','###.###','.#####.','..###..','.#####.','###.###','##...##'],{'#':C}),
  pause:ic(['##.##','##.##','##.##','##.##','##.##'],{'#':C}),play:ic(['##...','####.','#####','####.','##...'],{'#':C}),
  day:ic(['...#...','.#...#.','..###..','#.###.#','..###..','.#...#.','...#...'],{'#':'#f0b45a'}),dusk:ic(['...#...','.#...#.','..###..','#.###.#','#######','.......','.#####.'],{'#':'#e08a4a'}),night:ic(['..###..','.##....','##.....','##.....','##....#','.######','..####.'],{'#':'#f6e8cc'}),
+ down:ic(['#######','.#####.','..###..','...#...'],{'#':'#f0b45a'}),up:ic(['...#...','..###..','.#####.','#######'],{'#':'#f0b45a'}),right:ic(['#...','##..','###.','####','###.','##..','#...'],{'#':'#f0b45a'}),left:ic(['...#','..##','.###','####','.###','..##','...#'],{'#':'#f0b45a'}),
  gear:ic(['...###...','.#.###.#.','.#######.','###...###','###...###','###...###','.#######.','.#.###.#.','...###...'],{'#':C}),info:ic(['.#####.','#######','###.###','#######','##..###','###.###','###.###','##...##','.#####.'],{'#':C}),lock:ic(['.ooo.','o...o','ooooo','oyyyo','ooooo'],{o:D,y:'#f0b45a'})};
 const I=k=>`<i>${IC[k]}</i>`;document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=IC[e.dataset.ic]);
 // ---------- state: seeds left = everything paid minus everything owned ----------
@@ -27,8 +28,8 @@ W.stageOf=it=>{const e=learned()-(it.e??0);return it.full||e>=GROW[1]?2:e>=GROW[
 const DAY=864e5,plant=it=>ITEMS[it.id].cat==='plants';
 W.dryOf=it=>plant(it)&&it.w?Math.max(0,Math.min(3,Math.floor((Date.now()-it.w)/DAY))):0;
 const thirsty=()=>{const n=S.placed.filter(W.dryOf).length;if(n&&view==='home'&&tour<0)toast(n===1?'One plant is thirsty. Tap it to water it.':`${n} plants are thirsty. Tap them to water them.`)};
-// plants saved before watering existed start their first day now
-const firstWater=()=>{const L=S.placed.filter(p=>plant(p)&&!p.w);if(S.made&&L.length){L.forEach(p=>p.w=Date.now());save()}};
+// a plant that has never been watered is thirsty on the next visit
+const firstWater=()=>{const L=S.placed.filter(p=>plant(p)&&!p.w);if(S.made&&L.length){L.forEach(p=>p.w=Date.now()-DAY);save()}};
 const award=({id,kind})=>{const n=PAY[kind]||0;if(!n||S.paid[id])return 0;const before=W.placed.map(W.stageOf);S.paid[id]=n;hud();save();const grew=W.placed.some((it,i)=>ITEMS[it.id].cat==='plants'&&W.stageOf(it)>before[i]);if(grew)S.news=1;return n};
 // ---------- saving: this browser at once, the account when it answers ----------
 let kept=true,filer=null,ref=null,busy=false,dirty=false,timer=0;
@@ -59,7 +60,7 @@ function hud(){$('#who').textContent=S.name||'Gardener';$('#bal').textContent=ba
 const TITLES={intro:'Welcome to Stats & Greenhouse',opts:'Options',make:'Make your character',wear:'Wardrobe',learn:'Learn',shop:'Shop',deco:'Decorate'};
 function pad(){const open=view!=='home',wide=innerWidth>=900,side=wide||innerHeight<=560&&innerWidth>=600,p=$('#panel').getBoundingClientRect();
  W.pad=open?side?{r:innerWidth-p.left,b:0}:{r:0,b:p.height}:{r:0,b:$('#nav').getBoundingClientRect().height-14};
- const st=$('#stage');const hi=$('#hello');hi.style.width=innerWidth-W.pad.r+'px';st.style.width=innerWidth-W.pad.r+'px';st.style.height=innerHeight-W.pad.b+'px';$('#toast').style.left=(innerWidth-W.pad.r)/2+'px';$('#tour').style.left=$('#toast').style.left;$('#tour').style.maxWidth=innerWidth-W.pad.r-24+'px';$('#toast').style.maxWidth=innerWidth-W.pad.r-32+'px';WORLD.sizeUp();if(view==='intro')hi.style.fontSize=Math.max(14,Math.floor(Math.min((innerWidth-W.pad.r-28)/15.6,((W.gy-128)*W.scale-18)/2.75)))+'px';if(!st.hidden)big();WORLD.draw()}
+ const st=$('#stage');const hi=$('#hello');hi.style.width=innerWidth-W.pad.r+'px';st.style.width=innerWidth-W.pad.r+'px';st.style.height=innerHeight-W.pad.b+'px';$('#toast').style.left=(innerWidth-W.pad.r)/2+'px';$('#tour').style.left=$('#toast').style.left;$('#tour').style.maxWidth=innerWidth-W.pad.r-24+'px';$('#tour').style.top=$('#tour').style.width='';$('#toast').style.maxWidth=innerWidth-W.pad.r-32+'px';WORLD.sizeUp();if(view==='intro')hi.style.fontSize=Math.max(14,Math.floor(Math.min((innerWidth-W.pad.r-28)/15.6,((W.gy-128)*W.scale-18)/2.75)))+'px';if(!st.hidden)big();WORLD.draw();seat()}
 // what grows in the greenhouse on the welcome screen
 const SHOW=[['lantern',0,-82],['lavender',-54,-46],['cactus',-29,-46],['fern',32,-15],['candle',57,-15],['bell',-48,10],['cat',45,27]].map(([id,x,y],i)=>({u:i+1,id,x,y,full:1,on:true}));
 let pending=null; // what the options are asking about: a greenhouse to load, or 'delete'
@@ -72,7 +73,7 @@ const fern=()=>S.placed.find(p=>p.id==='fern')||S.placed.find(plant);
 const TOUR=[
  {v:'home',h:()=>`Welcome${S.name?', '+S.name:''}`,p:'This is your greenhouse. Outside, the light and the season are the same as in real life. Shall I show you around?',b:'Yes, please'},
  {v:'home',h:'Walk around',p:'Tap the stone floor, and your character walks there.',pt:()=>({x:-34,y:22}),on:'walk'},
- {v:'home',h:'Water your plants',p:'Tap the plant with the arrow. Plants want water once a day. If you forget, they slowly wither, but one tap brings them back.',pt:()=>fern()&&{u:fern().u},on:'water',skip:()=>!fern()},
+ {v:'home',h:'Water your plants',p:'Tap the plant with the arrow. A drop on the pot shows that it has been watered. Plants want water once a day, or they slowly wither.',pt:()=>fern()&&{u:fern().u},on:'water',skip:()=>!fern()},
  {v:'home',h:'Learn to earn seeds',p:'You pay with seeds here, and you earn them by learning. Open Learn.',hl:'[data-go=learn]',on:'view:learn'},
  {v:'learn',h:'Lessons and practice',p:'A right answer earns 5 seeds and a finished lesson 20. Wrong answers cost nothing. Your plants grow with every seed you earn.'},
  {v:'home',h:'Spend your seeds',p:'Now open the Shop.',hl:'[data-go=shop]',on:'view:shop'},
@@ -85,6 +86,11 @@ function drawTour(focus){const e=$('#tour'),t=TOUR[tour];document.querySelectorA
  $('#toast').classList.remove('on');const f=x=>typeof x==='function'?x():x;if(t.hl)document.querySelectorAll(t.hl).forEach(x=>x.classList.add('hl'));e.classList.toggle('up',t.v!=='home');
  e.innerHTML=`<h2>${esc(f(t.h))}</h2><p>${esc(t.p)}</p><div>${t.b2?`<button type="button" class="alt" id="tend">${t.b2}</button>`:`<span class="soft">${tour+1} of ${TOUR.length}</span><button type="button" class="link" id="tend">Skip tour</button>`}<button type="button" class="go" id="tnext">${t.b||'Next'}</button></div>`;
  pad();if(focus)$('#tnext').focus({preventScroll:true})}
+// the box moves aside when it would cover what the arrow points at: below, then left, then right
+function seat(){const e=$('#tour'),p=W.point;if(!p||e.hidden)return;const it=p.u&&S.placed.find(q=>q.u===p.u),b=it?WORLD.box(it):[p.x-6,p.y,12,6];if(it)WORLD.lookAt(it.x);
+ const[l,t]=WORLD.toScreen(b[0]-3,b[1]-18),[r,d]=WORLD.toScreen(b[0]+b[2]+3,b[1]+b[3]),over=()=>{const q=e.getBoundingClientRect();return Math.max(0,Math.min(r,q.right)-Math.max(l,q.left))*Math.max(0,Math.min(d,q.bottom)-Math.max(t,q.top))};
+ const mid=e.style.left,low=innerHeight-$('#nav').getBoundingClientRect().height-e.offsetHeight-4+'px',wl=Math.max(230,Math.min(430,l-18)),wr=Math.max(230,Math.min(430,innerWidth-r-18)),spots=[[mid,'',''],[mid,low,''],[10+wl/2+'px','',wl+'px'],[innerWidth-10-wr/2+'px','',wr+'px']];
+ const put=s=>[e.style.left,e.style.top,e.style.width]=s;let best=spots[0],least=1/0;for(const s of spots){put(s);const o=over()+(e.getBoundingClientRect().bottom>innerHeight?1e4:0);if(o<least){least=o;best=s}if(!o)break}put(best)}
 function goTour(i,focus){while(TOUR[i]?.skip?.())i++;tour=i;const t=TOUR[i];if(!t){endTour();return}if(view!==t.v)show(t.v);drawTour(focus)}
 function endTour(){tour=-1;S.tut=1;save();drawTour()}
 // moves on when the person does what the step asks for
@@ -102,9 +108,9 @@ const V={
   if(o.color==='hairC'||o.color==='eyesC'){const c=P.SLOTS[o.color];h=`<h2>${c.n}</h2>`+swatch(c.opts.filter(x=>wear||!x.price).map(x=>[x.i,x.hex,x.name,own(o.color,x.i)?0:x.price]),L[o.color],o.color)+`<h2>${s==='hair'?'Style':'Shape'}</h2>`+h}
   if(o.color==='dye'&&L[s]!==undefined&&(o.opts[L[s]].dye!==undefined&&o.opts[L[s]].dye!==null))h=`<div class="sw" role="group" aria-label="Color"><button type="button" class="auto" data-dye="-1" aria-pressed="${L.dyes[s]===undefined}">Original</button>${P.DYES.map(([n,x],i)=>`<button type="button" data-dye="${i}" style="background:${x}" aria-label="${n}" title="${n}" aria-pressed="${L.dyes[s]===i}"></button>`).join('')}</div>`+h;
   if(view==='make')h+=s==='skin'?'<button type="button" class="link" id="have">I already have a greenhouse</button>':['hair','eyes'].includes(s)?'':'<p class="soft">You can buy more later with the seeds you earn.</p>';return h},
- dressFoot(){if(view==='make')return`<label class="name" for="name">Name<input id="name" maxlength="16" autocomplete="off" value="${esc(S.name)}"></label><button type="button" class="alt" id="dice">Surprise me</button><button type="button" class="go grow" id="enter">Go to my greenhouse</button>`;
+ dressFoot(){if(view==='make')return`<label class="name" for="name">Name<input id="name" maxlength="16" autocomplete="off" value="${esc(S.name)}"></label><button type="button" class="alt" id="dice" title="Suggest a name">Surprise me</button><button type="button" class="go grow" id="enter">Go to my greenhouse</button>`;
   if(trial){const x=P.SLOTS[trial[0]].opts[trial[1]],m=x.price-bal();return`<span class="grow">You’re trying on: ${esc(x.name)}</span><button type="button" class="alt" id="untry">Take off</button><button type="button" class="go" id="buyw" ${m>0?'disabled':''}>${m>0?`${m} more seeds needed`:`Buy for ${x.price}`}</button>`}
-  return`<button type="button" class="alt" id="dice">Surprise me</button><button type="button" class="go grow" id="done">Done</button>`},
+  return'<button type="button" class="go grow" id="done">Done</button>'},
  shop(){if(tab==='clothes'){const L=[];for(const[s,o]of Object.entries(P.SLOTS))for(const x of o.opts)if(x.price)L.push([s,x]);L.sort((a,b)=>a[1].price-b[1].price);
    return`<div class="grid shop">${L.map(([s,x])=>{const l={...S.look,[s]:x.i,...(s==='shirt'||s==='pants'?{jacket:0,extra:0}:{}),...(s==='hair'||s==='hairC'?{head:0}:{})};return`<div class="tile"><div class="art"><canvas data-look='${esc(JSON.stringify(l))}' data-crop="0,0,28,42,2"></canvas></div><span>${esc(x.name)}<br><small>${esc(P.SLOTS[s].n)}</small></span>${own(s,x.i)?`<button type="button" class="alt" data-wear="${s}:${x.i}">Wear</button>`:buy(x.price,`data-cloth="${s}:${x.i}" aria-label="Buy ${esc(x.name)} for ${x.price} seeds"`)}</div>`}).join('')}</div>`}
   if(tab==='house')return HOUSE.map(([n,c],i)=>`<div class="card"><h2>${n}</h2><p>${['Where everyone starts. One shelf and one bench.','More room, a second shelf and a second bench.','The full glasshouse, with three shelves and three benches.'][i]}</p>${S.level>=i?`<span class="soft">${S.level===i?'You live here':'Yours'}</span>`:S.level===i-1?buy(c,`data-house="${i}"`):`<span class="soft">Later</span>`}</div>`).join('');
@@ -136,18 +142,18 @@ const card=(t,g,max,a,b)=>`<div class="card"><h2>${esc(t)}</h2><p class="soft">$
 const TABS={make:['skin','hair','eyes','shirt','jacket','pants','shoes','head','face','extra','held'].map(k=>[k,P.SLOTS[k].n]),shop:[['plants','Plants'],['lights','Lights'],['decor','Decorations'],['pets','Companions'],['clothes','Clothes'],['house','Greenhouse']]};TABS.wear=TABS.make;
 function render(top){const b=$('#body'),y=b.scrollTop,T=TABS[view],d=view==='make'||view==='wear';
  const tx=$('#tabs').scrollLeft;$('#tabs').innerHTML=T?T.map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join(''):'';$('#tabs').scrollLeft=tx;
- b.innerHTML=d?V.dress():V[view]();$('#foot').innerHTML=d?V.dressFoot():view==='intro'?'<button type="button" class="go grow" id="begin">Let’s go</button>':view==='deco'?V.decoFoot():view==='learn'?V.drillFoot():'';b.scrollTop=top?0:y;paint();if(d)big()}
+ b.innerHTML=d?V.dress():V[view]();$('#foot').innerHTML=d?V.dressFoot():view==='intro'?'<button type="button" class="go grow" id="begin">Let’s go</button>':view==='deco'?V.decoFoot():view==='learn'?V.drillFoot():'';paint();b.scrollTop=top?0:y;if(d)big()} // paint first: the pictures give the list its full height
 function paint(){document.querySelectorAll('#body canvas').forEach(c=>{if(c.dataset.look){const q=c.dataset.crop.split(',').map(Number),z=q.pop();P.drawCharacter(c,JSON.parse(c.dataset.look),{scale:z,crop:q})}
  else{const s=ITEMS.sprite(c.dataset.item,+(c.dataset.st??2),true,+(c.dataset.dry||0)),shop=c.closest('.shop'),z=Math.max(1,Math.min(3,Math.floor(Math.min((shop?92:62)/s.height,(shop?118:84)/s.width))));c.width=s.width*z;c.height=s.height*z;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(s,0,0,c.width,c.height)}})}
 let blink=false;function big(){const st=$('#stage'),h=st.clientHeight,w=st.clientWidth;if(!w)return;const z=Math.max(2,Math.floor(Math.min(h*.78/P.H,w*.8/P.W)));P.drawCharacter($('#big'),look(),{scale:z,blink});st.style.paddingBottom=Math.round(h*.1)+'px'}
 setInterval(()=>{if($('#stage').hidden||W.calm)return;blink=true;big();setTimeout(()=>{blink=false;big()},150)},3800);
 // ---------- buying and placing ----------
 function place(id,x={}){const p={u:S.uid++,id,...WORLD.free(id),on:true,e:learned(),w:Date.now(),...x};S.placed.push(p);W.placed=S.placed;return p}
-function get(id){if(ITEMS[id].price>bal())return;S.items[id]=(S.items[id]||0)+1;did('buy');const p=place(id);save();hud();render();const b=WORLD.box(p);WORLD.burst(p.x,b[1]+b[3]/2,['#f0b45a','#fff0c0','#8fb04a'],14);toast(ITEMS[id].cat==='plants'?`${ITEMS[id].n} planted. It grows as you learn.`:`${ITEMS[id].n} is in your greenhouse`)}
+function get(id){if(ITEMS[id].price>bal())return;S.items[id]=(S.items[id]||0)+1;did('buy');const p=place(id);save();hud();render();const b=WORLD.box(p);WORLD.burst(p.x,b[1]+b[3]/2,['#f0b45a','#fff0c0','#8fb04a'],14);toast(ITEMS[id].cat==='plants'?`${ITEMS[id].n} planted and watered. It grows as you learn.`:`${ITEMS[id].n} is in your greenhouse`)}
 function takeOut(u){S.placed.splice(S.placed.findIndex(p=>p.u===u),1);S.placed.filter(p=>p.on2===u).forEach(p=>{p.y=12;WORLD.snap(p)})}
-const starter=()=>{S.items={fern:1,lantern:1};S.gift=ITEMS.fern.price+ITEMS.lantern.price;S.paid.welcome=40;place('lantern',{x:0,y:-76,gift:1});place('fern',{x:34,y:-15,full:1,gift:1})};
+const starter=()=>{S.items={fern:1,lantern:1};S.gift=ITEMS.fern.price+ITEMS.lantern.price;S.paid.welcome=40;place('lantern',{x:0,y:-76,gift:1});place('fern',{x:34,y:-15,full:1,gift:1,w:0})};
 const equip=(s,i)=>{S.look={...S.look,[s]:i};W.look=S.look;save()};
-function surprise(){const r=n=>Math.random()*n|0,L={...S.look,dyes:{}};for(const s of Object.keys(P.SLOTS)){const o=P.SLOTS[s].opts.filter(x=>own(s,x.i));if((s==='face'||s==='extra'||s==='head'||s==='held')&&Math.random()<.45){L[s]=0;continue}L[s]=o[r(o.length)].i}for(const s of['shirt','jacket','pants'])if(Math.random()<.5)L.dyes[s]=r(P.DYES.length);S.look=L;W.look=L;trial=null;save();render()}
+const NAMES=['Fern','Ivy','Basil','Sage','Juniper','Clover','Hazel','Willow','Moss','Poppy','Rowan','Marigold','Olive','Bramble','Thistle','Maple','Aster','Linden','Pip','Sprout','Bean','Pickle','Acorn','Nettle','Captain Cactus','Professor Fern','Doctor Daisy','Agent Acorn','Median Moss','Random Rowan','Outlier Olive','Bell Curve Basil'];
 // ---------- lessons and practice ----------
 function openLesson(id){const el=$('#lesson');el.hidden=false;W.off=true;const out=()=>{lesson=null;el.hidden=true;el.innerHTML='';W.off=false;save();hud();show('home')};
  lesson={id,run:LESSONS[id].start(el,{award,look:S.look,exit(){delete S.prog[id];out()}},S.prog[id])};
@@ -187,7 +193,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   case'undo':adopt(before(),'Your previous greenhouse is back');break;
   case'wipe':pending='delete';render(true);$('#no').focus({preventScroll:true});break;
   case'calm':W.calm=!W.calm;hud();break;
-  case'dice':surprise();break;
+  case'dice':{const n=NAMES.filter(x=>x!==S.name);S.name=n[Math.random()*n.length|0];$('#name').value=S.name;save();break}
   case'enter':S.made=true;starter();save();sync();show('home');goTour(0,true);break;
   case'done':show('home');break;case'untry':trial=null;render();break;
   case'buyw':{const[s,i]=trial,x=P.SLOTS[s].opts[i];if(x.price<=bal()){S.wear[s+':'+i]=1;trial=null;equip(s,i);hud();render();toast(`It’s yours: ${x.name}`)}break}
@@ -220,6 +226,16 @@ document.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,
  if(document.activeElement===cv&&view==='home'){if(k){e.preventDefault();walk(W.me.x+k[0]*14,W.me.y+k[1]*7)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();const n=[...S.placed].sort((a,b)=>Math.abs(a.x-W.me.x)-Math.abs(b.x-W.me.x))[0];if(n)touch(n)}}});
 $('#about').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 addEventListener('resize',pad);addEventListener('pagehide',()=>{keep();if(S.rev&&S.made)keepHere()});
+// ---------- small arrows where there is more to scroll to ----------
+function arrows(el,ways,home=document.body,area=()=>el.getBoundingClientRect(),top=''){
+ const L=ways.map(d=>{const b=document.createElement('button'),s=d==='up'||d==='left'?-1:1,x=d==='left'||d==='right';b.type='button';b.className='more '+d+top;b.tabIndex=-1;b.hidden=true;b.setAttribute('aria-hidden','true');b.innerHTML=I(d);
+  b.onclick=e=>{e.stopPropagation();el.scrollBy({[x?'left':'top']:s*(x?el.clientWidth:el.clientHeight)*.7,behavior:W.calm?'auto':'smooth'})};home.append(b);return[d,b]});
+ let due=0;const set=()=>{due=0;const r=area(),mid=r.left+Math.min(r.width,el.clientWidth)/2-21,rest={up:el.scrollTop,down:el.scrollHeight-el.clientHeight-el.scrollTop,left:el.scrollLeft,right:el.scrollWidth-el.clientWidth-el.scrollLeft};
+  for(const[d,b]of L){b.hidden=!r.width||!r.height||rest[d]<8;if(b.hidden)continue;const s=b.style;
+   if(d==='up'||d==='down'){s.left=mid+'px';s.top=(d==='up'?r.top-3:Math.min(r.bottom-22,innerHeight-32))+'px'}else{s.top=r.top+'px';s.height=el.clientHeight+'px';s.left=(d==='left'?r.left:r.right-30)+'px'}}};
+ const ask=()=>{due||=requestAnimationFrame(set)};el.addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);new ResizeObserver(ask).observe(el);new MutationObserver(ask).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['height','hidden']})}
+arrows($('#tabs'),['left','right']);arrows($('#body'),['up','down']);arrows($('#about'),['up','down'],$('#about'));
+arrows($('#lesson'),['down'],document.body,()=>{const p=$('#lesson .page')?.getBoundingClientRect(),f=$('#lesson .foot')?.getBoundingClientRect();return p&&f?{left:p.left,width:p.width,top:0,bottom:f.top,height:f.top}:{width:0}},' over');
 // ---------- start ----------
 W.calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function start(h){let d=h?.S;if(!good(d))try{d=JSON.parse(localStorage.getItem(KEY))}catch{}if(good(d))S={...fresh(),...d};

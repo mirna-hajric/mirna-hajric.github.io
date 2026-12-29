@@ -22,9 +22,9 @@ i svg{display:block;width:100%}i{display:block;flex:none}
 #nav button:hover{transform:translateY(calc(var(--s)*-1));text-decoration:underline;text-underline-offset:4px}#nav button:active{transform:translateY(var(--s))}
 #panel{position:fixed;inset:auto 0 0;height:62%;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;gap:12px;padding:8px 8px 6px 14px;border-bottom:var(--s) solid var(--line)}.top h1{font-size:34px;flex:1}.top .seeds{color:#8a4a12}
-#tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;border-bottom:2px solid var(--pale);scrollbar-width:thin;scrollbar-color:var(--soft) transparent;flex:none}#tabs:empty,#foot:empty{display:none}
+#tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;border-bottom:2px solid var(--pale);scroll-padding-inline:40px;flex:none}#tabs:empty,#foot:empty{display:none}
 #tabs button{flex:none;min-height:44px;padding:0 12px 3px;font-size:24px}#tabs button[aria-pressed=true]{background:var(--ink);color:var(--cream)}#tabs button:hover:not([aria-pressed=true]){background:var(--pale)}
-#body{flex:1;overflow-y:auto;padding:12px 14px 16px;scrollbar-color:var(--soft) var(--pale);overscroll-behavior:contain;display:grid;gap:12px;align-content:start}
+#body{flex:1;overflow-y:auto;scrollbar-gutter:stable;padding:12px 14px 16px;overscroll-behavior:contain;display:grid;gap:12px;align-content:start}
 #foot{padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:var(--s) solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
 .tile{background:var(--cream);border:var(--s) solid var(--pale);padding:6px 4px 8px;display:grid;justify-items:center;align-content:end;gap:5px;font:19px/1 VT323,monospace;color:var(--ink);text-align:center;min-height:104px;position:relative}
@@ -46,6 +46,13 @@ label.name{display:flex;align-items:center;gap:8px;font:400 26px/1 var(--head);f
 #toast{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--cream);border:var(--s) solid var(--glow);padding:8px 14px 10px;opacity:0;visibility:hidden;text-align:center;pointer-events:none}#toast.low{top:auto;bottom:calc(112px + env(safe-area-inset-bottom))}#toast.on{opacity:1;visibility:visible}
 #lesson{position:fixed;inset:0;overflow-y:auto;z-index:20;background:#1c1517}#lesson .leave{width:44px;height:44px;display:grid;place-items:center;margin:-6px 0 -6px -8px;flex:none}#lesson .leave i{width:18px}
 #about{width:min(480px,calc(100% - 28px));max-height:calc(100% - 28px);padding:0;overflow-y:auto}#about::backdrop{background:#0c0f15b8}.say{padding:14px 18px 22px;display:grid;gap:12px;font-size:23px;line-height:1.18}.say a{display:inline-block;color:#8a3212;text-underline-offset:3px;overflow-wrap:anywhere}
+/* scroll bars that are easy to see; app.js puts a small arrow (.more) wherever there is more */
+@supports selector(::-webkit-scrollbar){::-webkit-scrollbar{width:16px;height:14px}::-webkit-scrollbar-track{background:var(--pale)}::-webkit-scrollbar-thumb{background:var(--red);border:2px solid var(--line);min-height:44px;min-width:44px}::-webkit-scrollbar-thumb:hover{background:#c25a34}::-webkit-scrollbar-corner{background:var(--pale)}
+@media(pointer:coarse){::-webkit-scrollbar{width:11px;height:10px}}}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-color:var(--red) var(--pale);scrollbar-width:auto}}
+.more{position:fixed;z-index:2;display:grid;place-items:center;background:var(--ink);border:2px solid var(--line);outline:2px solid var(--glow);outline-offset:-4px}.more i{width:14px}.more:hover{background:#5a3423}
+.more.up,.more.down{width:42px;height:27px}.more.left,.more.right{width:30px}.more.over{z-index:21}.more.left i,.more.right i{width:8px}
+.more i{animation:nudge 1s steps(2) infinite}@keyframes nudge{50%{transform:translateY(2px)}}.more.left i,.more.right i{animation-name:nudgex}@keyframes nudgex{50%{transform:translateX(2px)}}
 /* welcome screen: the title stands in the sky, app.js sets its size; the text comes from the "About this app" box */
 #hello{position:fixed;left:0;top:calc(10px + env(safe-area-inset-top));text-align:center;color:var(--cream);line-height:1;pointer-events:none;--o:max(1px,.065em);--m:calc(var(--o)*-1);text-shadow:var(--o) 0 var(--line),var(--m) 0 var(--line),0 var(--o) var(--line),0 var(--m) var(--line),var(--o) var(--o) var(--line),var(--m) var(--m) var(--line),var(--o) var(--m) var(--line),var(--m) var(--o) var(--line),calc(var(--o)*2) calc(var(--o)*2) var(--red)}#hello b{display:block;font-weight:400;font-size:2em;line-height:.8}
 #panel.hi{height:auto;max-height:64%}.hi .top{display:none}.hi .say{padding:2px 4px;font-size:21px;line-height:1.1;gap:9px}
