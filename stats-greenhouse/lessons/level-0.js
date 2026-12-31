@@ -197,25 +197,33 @@ LessonKit.add({id:'measure',title:'Measuring well',custom,scene:LessonKit.scene(
 (()=>{
 const U=LessonKit.ui,{fr,rt,sy}=U,START=[2,4,4,4,6];
 const custom={
-balance:{ok:(K,s)=>K.st(s).f===3,
- html(K,s){const c=K.st(s),f=c.f||0,q=K.S.c.plank??={v:START,p:12};
-  return`<p class="tag">${f===0?'Five plants: 2, 4, 4, 4 and 6 leaves':f===1?'It’s level!':f===2?'The giant sunflower has 22 leaves':'Level again!'}</p>`
-  +(f===0||f===2?`<label class="sl" for="prop"><span>Move the support <b id="where">${q.p}</b></span><input type="range" id="prop" min="0" max="24" step="0.5" value="${q.p}"></label><p class="note" role="status" id="tip"></p>`:'')
-  +(f===1?K.fb(1,'The support stands at 4','That is the <strong>average</strong> (or mean): add up all leaves, 2 + 4 + 4 + 4 + 6 = 20, and divide by 5 plants.')+'<div class="chips"><button type="button" class="chip" data-add="1">Put a giant sunflower on the plank</button></div>':'')
-  +(f===3?K.fb(1,'The support stands at 7','One giant pulled the average from 4 up to 7, though nobody else has more than 6 leaves.')+U.word('The middle value stayed calm','Line the plants up: 2, 4, 4, 4, 6, 22. In the middle, you still find 4. This is called the <strong>median</strong>. It hardly notices giants.'):'')},
- mount(K,root,s){const b=root.querySelector('#prop');if(!b)return;const c=K.st(s),q=K.S.c.plank,goal=c.f===2?7:4,tip=()=>{root.querySelector('#where').textContent=q.p;root.querySelector('#tip').textContent=q.p===goal?'Level!':`The plank tips to the ${q.p<goal?'right':'left'}.`};tip();
-  b.addEventListener('input',()=>{q.p=+b.value;tip();K.paint()});b.addEventListener('change',()=>{if(q.p===goal){c.f=(c.f||0)+1;K.redraw(c.f===1?'[data-add]':'[data-a=next]')}})},
- click(K,d,s){if(d.add){K.st(s).f=2;K.S.c.plank={v:[...START,22],p:4};return'#prop'}}},
+// plants give leaves to each other until all have the same number
+share:{ok:(K,s)=>K.st(s).f===3,
+ now(c){const f=c.f||0;return f===0?c.v||START:f===1?START.map(()=>4):f===2?[...START,22]:Array(6).fill(7)},
+ // a row of plants: every little square is one leaf. With tap, each plant is a button. The plants in mid are marked.
+ row(v,tap,mid=[]){const big=Math.max(...v)>9,h=big?6:Math.max(...v)>6?13:15;return`<div style="display:grid;grid-template-columns:repeat(${v.length},1fr);gap:${big?5:7}px">${v.map((n,i)=>{const pic=`<svg viewBox="0 0 48 ${big?164:118}" style="display:block;width:100%;max-width:74px;margin:auto" aria-hidden="true" shape-rendering="crispEdges"><rect x="22" y="${(big?142:98)-n*h}" width="4" height="${n*h}" fill="#4d642c"/>${Array.from({length:n},(_,k)=>`<rect x="${k%2?26:6}" y="${(big?136:84)-k*h}" width="16" height="${big?5:11}" fill="#1d1210"/><rect x="${k%2?28:8}" y="${(big?137:86)-k*h}" width="12" height="${big?3:7}" fill="${k%2?'#9db35a':'#6f8a3a'}"/>`).join('')}<rect x="8" y="${big?142:98}" width="32" height="20" fill="#1d1210"/><rect x="10" y="${big?144:100}" width="28" height="16" fill="#a84a28"/><rect x="10" y="${big?144:100}" width="28" height="4" fill="#d98052"/></svg><span style="display:block;text-align:center;font:400 28px/1 var(--head);padding-top:4px">${n}</span>`;
+  const css=`padding:8px 2px;border:var(--s) solid var(--line);background:${mid.includes(i)?'var(--glow)':'var(--cream)'}`;return tap?`<button type="button" class="opt" style="display:block;padding:8px 2px" data-give="${i}" aria-label="Plant ${i+1} has ${n} leaves">${pic}</button>`:`<div style="${css}" role="img" aria-label="Plant ${i+1} has ${n} leaves">${pic}</div>`}).join('')}</div>`},
+ html(K,s){const c=K.st(s),f=c.f||0,v=this.now(c);
+  return(f===0?'<p class="tag">Tap the plant that can give a leaf away.</p>':f===2?'<p class="tag">Oh! The new plant has 22 leaves.</p>':'')+this.row(v,f===0)
+  +(f===0?(c.say?K.fb(...c.say):'<p class="note">The number tells you how many leaves a plant has.</p>'):'')
+  +(f===1?K.fb(1,'4 leaves for everyone','This is the <strong>average</strong>, also called the mean. You can calculate it, too: add up all leaves, 2 + 4 + 4 + 4 + 6 = 20, and divide by the 5 plants. 20 / 5 = 4.')+'<div class="chips"><button type="button" class="chip" data-add="1">A giant sunflower moves in</button></div>':'')
+  +(f===2?'<div class="chips"><button type="button" class="chip" data-all="1">Share all the leaves again</button></div>':'')
+  +(f===3?K.fb(1,'7 leaves for everyone','One giant pulled the average from 4 up to 7. But before sharing, none of the others had more than 6 leaves! So the average doesn’t describe a typical plant any more.')+U.word('The middle value stays calm','Put the plants back in order and look at the middle. There, you still find 4. This is called the <strong>median</strong>. It hardly notices giants.')+this.row([...START,22],false,[2,3]):'')},
+ mount(K,root,s){K.S.c.leaves=this.now(K.st(s));K.paint()},
+ click(K,d,s){const c=K.st(s);if(d.add){c.f=2;return'[data-all]'}if(d.all){c.f=3;return'[data-a=next]'}if(d.give===undefined)return false;
+  const v=[...this.now(c)],i=+d.give,top=Math.max(...v),low=Math.min(...v),q=`[data-give="${i}"]`;
+  if(v[i]!==top){c.say=[0,'Look for another plant',v[i]===low?`This plant has only ${low} leaves. It should get some!`:`This plant has ${v[i]} leaves. Another one has more.`];return q}
+  const j=v.indexOf(low);v[i]--;v[j]++;c.v=v;if(Math.max(...v)===Math.min(...v)){c.f=1;return'[data-add]'}c.say=[1,'One leaf moved','The smallest plant got it. But they aren’t all the same yet.'];return q}},
 spread:{ok:(K,s)=>(K.st(s).g||0)>1,
- html(K,s){const c=K.st(s),v=c.v??2,g=c.g||0;return`<div id="sp">${this.pic(v)}</div><label class="sl" for="spr"><span>Pull the plants apart</span><input type="range" id="spr" min="0" max="5" step="0.5" value="${v}" aria-label="How far the plants are apart"></label>`
+ html(K,s){const c=K.st(s),v=c.v??2,g=c.g||0;return`<div id="sp">${this.pic(v)}</div><label class="sl" for="spr"><span>How different are the plants?</span><input type="range" id="spr" min="0" max="5" step="0.5" value="${v}" aria-label="How far the plants are apart"></label>`
   +(g<2?`<p class="tag">${g?'Now make the standard deviation 4.':'Make the standard deviation 0.'}</p>`:'')+(g?K.fb(1,g===1?'All plants are the same':'Wide apart, same average',g===1?'With 5, 5 and 5 leaves, nobody differs from the average. So the spread is 0.':'With 1, 5 and 9 leaves, the average is still 5. Only the spread has grown.'):'')},
  pic(v){const p=U.plot({x:[-.6,10.6],y:[0,2],h:112,xt:[0,1,2,3,4,5,6,7,8,9,10],xl:'Leaves'});return p.svg(`<path d="M${p.X(5)} 8V${p.Y(0)}" stroke="#a84a28" stroke-width="2" stroke-dasharray="5 4"/>`+[5-v,5,5+v].map((x,i)=>U.dot(p.X(x),p.Y(v?.9:.45+i*.6),['#6f8a3a','#dc9a45','#4d7f9e'][i])).join(''),`Three plants with ${5-v}, 5 and ${5+v} leaves`)+`<div class="stats" style="margin-top:10px"><div>Average<b>5</b></div><div>Standard deviation<b>${v}</b></div></div>`},
  mount(K,root,s){const b=root.querySelector('#spr'),c=K.st(s);b.addEventListener('input',()=>{c.v=+b.value;root.querySelector('#sp').innerHTML=this.pic(c.v)});b.addEventListener('change',()=>{if((c.g||0)<2&&c.v===[0,4][c.g||0]){c.g=(c.g||0)+1;K.redraw(c.g>1?'[data-a=next]':'#spr')}})}}
 };
-LessonKit.add({id:'average',title:'Average and spread',custom,scene:LessonKit.scene('plank'),STEPS:[
-{k:'intro',pic:'plank',h:'Average and spread',t:'<p>Five plants stand on a long plank, each one at its number of leaves. A plant with 4 leaves stands at 4.</p><p>Where does the support have to go so that the plank stays level?</p>',go:'Try it'},
-{k:'balance',pic:'plank',h:'Balance the plank'},
-{k:'spread',pic:'shelf',h:'Same average, different gardens',t:'<p>The average doesn’t tell you if plants are alike. For that, you need the spread. The usual measure is the <strong>standard deviation</strong>, or SD.</p>'},
+LessonKit.add({id:'average',title:'Average and spread',custom,scene:LessonKit.scene('leafrow'),STEPS:[
+{k:'intro',pic:'leafrow',h:'Average and spread',t:'<p>You have five plants. They have 2, 4, 4, 4 and 6 leaves. How can you describe them with <strong>one</strong> number?</p><p>Imagine that they share their leaves until everyone has the same number. That number is the average.</p>',go:'Share the leaves'},
+{k:'share',pic:'leafrow',h:'Everyone gets the same',t:'<p>All plants should end up with the same number of leaves.</p>'},
+{k:'spread',pic:'shelf',h:'Same average, different gardens',t:'<p>The average doesn’t tell you if plants are alike. For that, you need the spread. The usual measure is the <strong>standard deviation</strong>, or SD.</p><p>Here are three plants. Each dot shows how many leaves one plant has. The red line is their average.</p>'},
 {k:'math',pic:'shelf',h:'How to calculate the spread',t:'<p>The SD tells you how far values usually are from the average.</p>',
  f:`${sy('s','s')} = ${rt(fr(`${sy('S','Σ')}(${sy('x','x')} − ${sy('m','x̄')})²`,`${sy('n','n')} − 1`))}`,
  y:{s:['s is the standard deviation','It is what you want to find. In texts, it is often written as SD.'],S:['Σ means “add them all up”','It is the Greek letter S, for sum. Do what comes after it for every plant, then add up the results.'],x:['x is one value','Here, it is the number of leaves of one plant.'],m:['x̄ is the average','You say “x bar”. It is the average of all your values.'],n:['n is the number of values','Here, it is how many plants you have.']},
@@ -229,7 +237,7 @@ LessonKit.add({id:'average',title:'Average and spread',custom,scene:LessonKit.sc
  ['5, 5, 5 and 5 leaves',0,'All plants are the same, so the SD is 0.'],
  ['4, 5, 5 and 6 leaves',0,'All plants are within 1 leaf of the average. There is a garden with a larger spread.'],
  ['1, 3, 7 and 9 leaves',1,'These plants are the furthest from their average, which is 5.']]}},
-{k:'ask',id:'q2',name:'Choose average or median',pic:'plank',h:'Five families on a street earn about $3,000 a month. A sixth earns $100,000. Which number describes a typical family better?',o:[
+{k:'ask',id:'q2',name:'Choose average or median',pic:'people',h:'Five families on a street earn about $3,000 a month. A sixth earns $100,000. Which number describes a typical family better?',o:[
  ['The median',1,'The middle value is still about $3,000. The average is close to $20,000, and nobody on the street earns that.'],
  ['The average',0,'One very rich family pulls the average to almost $20,000. Nobody on the street earns that.'],
  ['The highest value',0,'That is the one family that is not typical at all.']],
@@ -253,7 +261,7 @@ LessonKit.add({id:'average',title:'Average and spread',custom,scene:LessonKit.sc
  ['The average and the SD both go up by 3',0,'The average does. But the plants are still equally far apart, so the SD stays.'],
  ['The average goes up by 3, the SD stays the same',1,'Everyone moves by the same amount, so the distances don’t change.'],
  ['Nothing changes',0,'Everyone has 3 more leaves, so the average is 3 higher.']]}}
-],end:{h:'You can describe a group',t:'<p>The <strong>average</strong> is the balance point. The <strong>median</strong> is the value in the middle, and giants can’t move it much. The <strong>standard deviation</strong> tells you how far values usually are from the average.</p>',
+],end:{h:'You can describe a group',t:'<p>The <strong>average</strong> is what everyone would get if they shared equally. The <strong>median</strong> is the value in the middle, and giants can’t move it much. The <strong>standard deviation</strong> tells you how far values usually are from the average.</p>',
  paper:['Participants were 24.4 years old on average (SD = 5.1).','The typical distance from 24.4 is about 5 years. So many people were between 19 and 30.']}});
 })();
 // ---------- Samples and luck ----------
