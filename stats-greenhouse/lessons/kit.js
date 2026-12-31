@@ -1,8 +1,8 @@
-// LessonKit: shared engine, style and pixel art for every lesson. Loaded once, however many lessons include it.
+// LessonKit: the engine, look and pixel art that all lessons share. The lessons themselves are in level-0.js, level-1.js and so on.
 window.LessonKit||(()=>{
 const CSS=`
 .ls{--ink:#2a1813;--paper:#f3e4c8;--pale:#d3b88e;--soft:#6e4a34;--cream:#f6e8cc;--glow:#f0b45a;--line:#1d1210;--ok:#b9cfae;--no:#ecbd8a;--s:3px;--head:"Jersey 10",Jersey,VT323,monospace;
- box-sizing:border-box;position:relative;min-height:100dvh;display:flex;flex-direction:column;background:#1c1517;color:var(--ink);font:22px/1.15 VT323,VT,ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;color-scheme:dark}
+ box-sizing:border-box;position:relative;min-height:100dvh;display:flex;flex-direction:column;background:#1c1517;color:var(--ink);font:22px/1.15 VT323,"Jersey 10",ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;color-scheme:dark}
 .ls *{box-sizing:border-box;min-width:0}
 .ls h1,.ls h2,.ls p,.ls ul{margin:0;padding:0}.ls ul{list-style:none}
 .ls h1{font:400 36px/.95 var(--head);outline:0;text-wrap:balance}
@@ -39,14 +39,35 @@ const CSS=`
 .ls table button{width:100%;height:44px;text-align:left;padding:4px 10px;background:none}.ls table button:hover{background:#0000000f;text-decoration:underline;text-underline-offset:4px}
 .ls .hit{background:var(--glow)!important}
 .ls .bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ls .bins>div{border:var(--s) solid var(--line);background:var(--cream);padding:8px 10px;min-height:92px}.ls .bins b{font:400 24px/1 var(--head);display:block;border-bottom:var(--s) solid var(--pale);padding-bottom:5px;margin-bottom:5px}
-.ls .res li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:2px solid var(--pale)}.ls .res span{color:var(--soft);text-align:right}
-.ls .foot{position:sticky;bottom:0;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#1c1517;border-top:var(--s) solid var(--line)}
+.ls .res li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:2px solid var(--pale)}.ls .res span:last-child{color:var(--soft);text-align:right}
+.ls .foot{z-index:1;position:sticky;bottom:0;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#1c1517;border-top:var(--s) solid var(--line)}
 .ls .go{flex:1;min-height:52px;background:#a84a28;color:#fff;box-shadow:inset 0 calc(var(--s)*-1) 0 #7f3519;font:400 28px/1 var(--head);padding:6px 14px 10px}
 .ls .go:not(:disabled):hover{text-decoration:underline;text-underline-offset:4px;transform:translateY(calc(var(--s)*-1))}.ls .go:not(:disabled):active{transform:translateY(var(--s))}
 .ls .go:disabled{background:#4a342a;box-shadow:inset 0 calc(var(--s)*-1) 0 #33231c;color:#d3b88e;cursor:default}.ls .go.alt{background:#6e4a34;box-shadow:inset 0 calc(var(--s)*-1) 0 #4a342a}
+.ls .go.grow2{flex:2}.ls .chip:disabled{opacity:.45;cursor:default}.ls .chip[aria-pressed=true]{background:var(--ink);color:var(--cream);box-shadow:none}.ls .chip{justify-content:center;max-width:none}.ls h1:focus-visible{outline:0}.ls .chips.sm .chip{font-size:24px;padding:6px 10px 9px;flex-basis:64px}
+.ls .fx{border:var(--s) solid var(--line);background:#fffaf0;padding:14px 10px;text-align:center;overflow-x:auto;font:27px/1.7 Georgia,"Times New Roman",serif}
+.ls .sy{font:inherit;color:#8a3212;background:none;padding:2px 3px;min-width:26px;min-height:44px;text-decoration:underline dotted 2px;text-underline-offset:7px}.ls .sy:hover{background:var(--cream)}.ls .sy[aria-pressed=true]{background:var(--glow);color:var(--ink)}
+.ls .fr{display:inline-grid;vertical-align:middle;text-align:center}.ls .fr>:first-child{border-bottom:2px solid var(--ink);padding:0 6px}.ls .fr>:last-child{padding:0 6px}
+.ls .rt{display:inline-flex;align-items:stretch;vertical-align:middle}.ls .rt>i{display:block;width:18px;flex:none}.ls .rt>i svg{width:100%;height:100%;display:block}.ls .rt>span{border-top:2px solid var(--ink);padding:0 4px}
+.ls sup,.ls sub{font-size:.66em;line-height:0}
+.ls .mx{display:inline-grid;gap:0 14px;vertical-align:middle;margin:3px 4px;padding:3px 11px;border:solid var(--ink);border-width:0 3px;position:relative;text-align:right;font-family:VT323,monospace;line-height:1.15}.ls .mx:before,.ls .mx:after{content:"";position:absolute;top:0;bottom:0;width:7px;border:solid var(--ink);border-width:3px 0}.ls .mx:before{left:0}.ls .mx:after{right:0}
+.ls .mx>*{padding:0 3px;min-width:1.1em}.ls .mx .on{background:var(--glow)}.ls .mx .dim{background:#f3dcae}.ls .mx .gap{color:#a84a28}.ls .mx.big{font-size:30px;gap:4px 8px;padding:6px 14px}.ls .mx.big>button{min-width:52px;height:44px;background:var(--cream);border:2px solid var(--pale);text-align:center}.ls .mx.big>button:hover{background:#fff3da}.ls .mx.big>.hit{background:var(--glow)!important}
+.ls .eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px;padding:12px 8px;border:var(--s) solid var(--line);background:#fffaf0;font-size:26px}
+.ls .lines{border:var(--s) solid var(--line);background:var(--cream)}.ls .lines>p{padding:7px 12px;border-bottom:2px solid var(--pale)}.ls .lines>p:last-child{border:0}.ls .lines>p.new{background:#fff3da}
+.ls .plot{border:var(--s) solid var(--line);background:#fffaf0;padding:4px}.ls .plot svg{display:block;width:100%;height:auto;max-height:46vh;margin:auto;touch-action:pan-y}.ls .plot text{font:17px VT323,monospace;fill:var(--ink)}.ls .plot .drag{cursor:grab;touch-action:none}.ls .plot [tabindex]:focus-visible{outline:3px solid #a84a28}
+.ls label.sl{display:grid;gap:0;font:400 24px/1 var(--head)}.ls label.sl span{display:flex;justify-content:space-between;gap:10px}
+.ls input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer}
+.ls input[type=range]::-webkit-slider-runnable-track{height:12px;background:var(--pale);border:var(--s) solid var(--line)}.ls input[type=range]::-moz-range-track{height:6px;background:var(--pale);border:var(--s) solid var(--line)}
+.ls input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:34px;margin-top:-14px;background:#a84a28;border:var(--s) solid var(--line);border-radius:0}.ls input[type=range]::-moz-range-thumb{width:20px;height:28px;background:#a84a28;border:var(--s) solid var(--line);border-radius:0}
+.ls .hood{border:var(--s) dashed var(--soft);padding:10px 12px}.ls .hood b{font:400 26px/1 var(--head);display:block;margin-bottom:4px}.ls .link{background:none;text-decoration:underline;text-underline-offset:4px;min-height:44px;text-align:left;padding:4px 0;font:400 25px/1 var(--head);color:#8a3212;align-self:start}
+.ls .cite{border-left:8px solid var(--glow);background:#fffaf0;padding:10px 14px}.ls .cite q{quotes:"“" "”";font:20px/1.35 Georgia,"Times New Roman",serif;display:block;margin-bottom:6px}.ls .cite b{font:400 26px/1 var(--head);display:block;margin-bottom:6px}
+.ls .big{font:400 38px/1 var(--head)}.ls .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}.ls .stats>div{border:var(--s) solid var(--line);background:var(--cream);padding:8px 12px 10px}.ls .stats b{display:block;font:400 34px/1 var(--head);color:#8f3c1f}
+.ls .bins.b1{grid-template-columns:1fr}.ls .bins p+p{border-top:2px solid var(--pale)}
+.ls .kv td,.ls .kv th{height:auto}.ls .kv{table-layout:auto}
+@media(max-width:480px){.ls .fx{font-size:23px;padding:12px 4px}.ls .fx.long{font-size:18.5px}.ls .fx.long .sy{padding:2px 1px;min-width:0}.ls .mx{gap:0 8px;padding:3px 8px;margin:3px 1px}.ls .eq{font-size:23px;gap:4px 3px;padding:12px 2px}}
 @media(max-width:359px),(max-height:700px) and (max-width:899px){.ls .pic{height:216px}.ls h1{font-size:32px}.ls{font-size:21px}}
 @media(min-width:900px){.ls{--s:4px;display:grid;grid-template:auto 1fr auto/minmax(0,1fr) minmax(0,600px);font-size:24px}
- .ls .pic{grid-area:1/1/4/2;height:100dvh;position:sticky;top:0}.ls .bar{grid-area:1/2;padding:10px 28px}.ls .page{grid-area:2/2;padding:26px 28px;gap:16px;border-left:var(--s) solid var(--line)}.ls .foot{grid-area:3/2;padding:14px 28px;border-left:var(--s) solid var(--line)}
+ .ls .pic{grid-area:1/1/4/2;height:100dvh;margin-bottom:-100dvh;position:sticky;top:0}.ls .bar{grid-area:1/2;padding:10px 28px}.ls .page{grid-area:2/2;padding:26px 28px;gap:16px;border-left:var(--s) solid var(--line)}.ls .foot{grid-area:3/2;padding:14px 28px;border-left:var(--s) solid var(--line)}
  .ls h1{font-size:46px}.ls .note{font-size:22px}.ls .page>*{max-width:560px}.ls .page>*{width:100%}}
 @media(prefers-reduced-motion:reduce){.ls *{animation:none!important}}`;
 // ---------- pixel art ----------
@@ -97,16 +118,64 @@ function Art(c){
   box(x+2,y+21,5,9,'#3b4259');box(x+6,y+21,5,9,'#3b4259');box(x+1,y+28,6,3,'#5b3a26');box(x+6,y+28,6,3,'#5b3a26');
   if(o.n){String(o.n).length>1?(digit(+String(o.n)[0],x+3,y+14,'#f6e8cc'),digit(+String(o.n)[1],x+7,y+14,'#f6e8cc')):digit(o.n,x+5,y+14,'#f6e8cc')}};
  const house=(x,b,f)=>{box(x,b-22,28,22,f);for(let i=0;i<9;i++){px(x-2+i,b-22-i,32-2*i,1,O);if(i<8)px(x-1+i,b-22-i,30-2*i,1,'#4a5068')}box(x+11,b-10,6,10,'#5b3a26');for(const k of[3,19]){box(x+k,b-17,6,6,'#f0b45a')}box(x+11,b-19,6,6,'#f0b45a')};
- return{g,px,box,back,bench,lamp,plant,sign,arrow,person,house,glow};
+ return{g,px,box,digit,back,bench,lamp,plant,sign,arrow,person,house,glow};
 }
 const P=(rows,f)=>`<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${rows.map((r,y)=>[...r].map((k,x)=>k==='.'?'':`<rect x="${x}" y="${y}" width="1" height="1" fill="${f[k]}"/>`).join('')).join('')}</svg>`;
 const IC={yes:P(['.......','......#','.....##','#...##.','##.##..','.###...','..#....'],{'#':'#2a1813'}),no:P(['##...##','###.###','.#####.','..###..','.#####.','###.###','##...##'],{'#':'#2a1813'}),
  seed:P(['...oo..','..oaao.','.oabao.','oabaao.','oaaaao.','.oaao..','..oo...'],{o:'#8f5c37',a:'#f0b45a',b:'#fff0c0'}),
  pause:P(['##.##','##.##','##.##','##.##','##.##'],{'#':'#d3b88e'}),play:P(['##...','####.','#####','####.','##...'],{'#':'#d3b88e'})};
+// ---------- building blocks for lesson pages ----------
+const UI={
+ // a fraction, a root, and a symbol that explains itself when tapped
+ fr:(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`,
+ rt:a=>`<span class="rt"><i><svg viewBox="0 0 18 40" preserveAspectRatio="none" aria-hidden="true"><path d="M1 24l4-3 6 17L17 1" fill="none" stroke="#2a1813" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></i><span>${a}</span></span>`,
+ sy:(k,t)=>`<button type="button" class="sy" data-y="${k}">${t}</button>`,
+ // a matrix; o.on marks cells, o.btn turns them into buttons
+ mat(rows,o={}){const on=o.on||(()=>'');return`<span class="mx ${o.btn?'big':''}" ${o.btn?'':`role="img" aria-label="Matrix. ${rows.map((r,i)=>`Row ${i+1}: ${r.map(v=>v==='?'?'blank':v).join(', ')}`).join('. ')}"`} style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flatMap((r,i)=>r.map((v,j)=>{const c=[on(i,j)||'',v==='?'?'gap':''].join(' ').trim();return o.btn?`<button type="button" class="${c}" data-cell="${i},${j}" aria-label="Row ${i+1}, column ${j+1}: ${v}">${v}</button>`:`<span class="${c}">${v}</span>`})).join('')}</span>`},
+ // axes for a small chart. X and Y turn data into places in the picture.
+ plot(o){const w=o.w||340,h=o.h||230,L=o.yl?46:o.yt?30:14,B=o.xl?44:26,T=10,R=12,X=v=>L+(v-o.x[0])/(o.x[1]-o.x[0])*(w-L-R),Y=v=>h-B-(v-o.y[0])/(o.y[1]-o.y[0])*(h-B-T);
+  const ax=o.bare?'':`<path d="M${L} ${T}V${h-B}H${w-R}" fill="none" stroke="#2a1813" stroke-width="2"/>`+(o.xt||[]).map(v=>`<path d="M${X(v)} ${h-B}v5" stroke="#2a1813" stroke-width="2"/><text x="${X(v)}" y="${h-B+19}" text-anchor="middle">${v}</text>`).join('')+(o.yt||[]).map(v=>`<path d="M${L} ${Y(v)}h-5" stroke="#2a1813" stroke-width="2"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${v}</text>`).join('')
+   +(o.xl?`<text x="${(L+w-R)/2}" y="${h-5}" text-anchor="middle">${o.xl}</text>`:'')+(o.yl?`<text transform="translate(13 ${(T+h-B)/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`:'');
+  return{X,Y,x:p=>o.x[0]+(p-L)/(w-L-R)*(o.x[1]-o.x[0]),y:p=>o.y[0]+(h-B-p)/(h-B-T)*(o.y[1]-o.y[0]),svg:(body,say)=>`<div class="plot"><svg viewBox="0 0 ${w} ${h}" role="group" aria-label="${say||''}">${ax}${body}</svg></div>`}},
+ // a plant seen from far away, as a dot in a chart
+ dot:(x,y,c='#6f8a3a',a='')=>`<g ${a} transform="translate(${Math.round(x)} ${Math.round(y)})" shape-rendering="crispEdges"><path d="M-3-7h6v2h2v2h2v6h-2v2h-2v2h-6v-2h-2v-2h-2v-6h2v-2h2z" fill="#1d1210"/><path d="M-3-5h6v2h2v6h-2v2h-6v-2h-2v-6h2z" fill="${c}"/><path d="M-3-5h4v2h-4z" fill="#ffffff66"/></g>`,
+ // lets people drag the things marked data-p, or move them with the arrow keys
+ drag(svg,pl,step,move){let p=null;const at=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[pl.x(q.x),pl.y(q.y)]};
+  svg.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-p]');if(!g)return;p=+g.dataset.p;svg.setPointerCapture(e.pointerId);e.preventDefault();g.focus({preventScroll:true})});
+  svg.addEventListener('pointermove',e=>{if(p!==null)move(p,...at(e))});for(const k of['pointerup','pointercancel'])svg.addEventListener(k,()=>p=null);
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('[data-p]'),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(g&&d){e.preventDefault();move(+g.dataset.p,null,null,d[0]*step,d[1]*step)}})},
+ mean:a=>a.reduce((s,v)=>s+v,0)/a.length,
+ cov(a,b){const m=UI.mean(a),n=UI.mean(b);return a.reduce((s,v,i)=>s+(v-m)*(b[i]-n),0)/(a.length-1)},
+ r(a,b){const d=Math.sqrt(UI.cov(a,a)*UI.cov(b,b));return d?UI.cov(a,b)/d:0},
+ // 0.70 as .70, with a real minus sign
+ num:(v,d=2,lead=true)=>{const s=Math.abs(v).toFixed(d);return(v<0&&+s?'−':'')+(lead?s:s.replace(/^0/,''))},
+ normal(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random())},
+ word:(b,t)=>`<div class="word"><b>${b}</b>${t}</div>`
+};
+// Steps that several lessons use. Each one says what it shows, what a tap does and when people can go on.
+const KINDS={
+ // s.f formula, s.y its symbols, s.ex a worked example line by line, s.hood the longer reason
+ math:{ok:()=>true,
+  html(K,s){const c=K.st(s),i=K.S.c.y||{},k=s._i,y=i[k],n=c.n||1,open=i['h'+k];
+   return`<div class="fx ${s.long?'long':''}">${y?s.f.replaceAll(`data-y="${y}"`,`data-y="${y}" aria-pressed="true"`):s.f}</div><div class="word" role="status">${y?`<b>${s.y[y][0]}</b>${s.y[y][1]}`:'<b>Tap a symbol</b>Each red part of the formula tells you what it means.'}</div>`
+   +`<p class="tag">${s.et||'With numbers'}</p><div class="lines">${s.ex.slice(0,n).map((l,j)=>`<p class="${j&&j===n-1?'new':''}">${l}</p>`).join('')}</div>${n<s.ex.length?'<div class="chips"><button type="button" class="chip" data-line="1">Show the next step</button></div>':''}`
+   +(s.hood?`<button type="button" class="link" data-hood="1" aria-expanded="${!!open}">${open?'Close the hood':'Look under the hood'}</button>${open?`<div class="hood"><b>${s.hood[0]}</b>${s.hood[1]}</div>`:''}`:'')},
+  click(K,d,s){const c=K.st(s);if(d.line){c.n=(c.n||1)+1;return c.n<s.ex.length?'[data-line]':0}}},
+ // cards that belong into two to four trays
+ sort:{ok:(K,s)=>(K.st(s).n||0)>=s.cards.length,
+  html(K,s){const c=K.st(s),n=c.n||0,q=s.cards[n],bin=b=>s.cards.slice(0,n).filter(x=>x[1]===b).map(x=>`<p>${x[0]}</p>`).join('');
+   return(q?`<p class="tag">${q[0]}</p><div class="chips">${s.bins.map((b,i)=>`<button type="button" class="chip" data-b="${i}">${b}</button>`).join('')}</div>`:'')+(c.say?K.fb(c.say[0],c.say[0]?`Yes: ${s.cards[n-1][0]}`:'Not quite',c.say[1]):'')
+   +`<div class="bins ">${s.bins.map((b,i)=>`<div><b>${b}</b>${bin(i)}</div>`).join('')}</div>${q?'':s.after||''}`},
+  click(K,d,s){if(d.b===undefined)return;const c=K.st(s),q=s.cards[c.n||0],ok=q[1]===+d.b;c.say=[ok,ok?q[2]:q[3]||s.hint[q[1]]];if(ok)c.n=(c.n||0)+1;return c.n<s.cards.length||!ok?`[data-b="${d.b}"]`:0}},
+ // blanks that get filled one after the other: s.show(answers so far, number of the blank)
+ fill:{ok:(K,s)=>(K.st(s).n||0)>=s.tasks.length,
+  html(K,s){const c=K.st(s),n=c.n||0,q=s.tasks[n];return s.show(s.tasks.slice(0,n).map(x=>x.a),n)+(q?`<p class="tag">${q.q}</p><div class="chips">${q.o.map((v,i)=>`<button type="button" class="chip" data-v="${i}">${v}</button>`).join('')}</div>`:'')+(c.say?K.fb(c.say[0],c.say[0]?'Yes':'Not quite',c.say[1]):'')+(q?'':s.after||'')},
+  click(K,d,s){if(d.v===undefined)return;const c=K.st(s),q=s.tasks[c.n||0],ok=q.o[+d.v]===q.a;c.say=[ok,ok?q.yes:q.no];if(ok)c.n=(c.n||0)+1;return c.n<s.tasks.length||!ok?`[data-v="${d.v}"]`:0}}
+};
 // ---------- engine ----------
 function start(def,el,api={},saved){
  if(!document.getElementById('ls-css')){const s=document.createElement('style');s.id='ls-css';s.textContent=CSS;document.head.append(s)}
- const {STEPS,scene,custom,end}=def,ASK=STEPS.filter(s=>s.id);
+ const {STEPS,scene,end}=def,custom={...KINDS,...def.custom},ASK=STEPS.filter(s=>s.id);
  const fresh=()=>({i:0,pick:null,done:false,res:{},queue:null,got:0,paid:0,c:{}});
  let S=saved&&saved.c?saved:fresh(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,tick=0;
  const off=new AbortController();
@@ -114,6 +183,7 @@ function start(def,el,api={},saved){
  const $=q=>el.querySelector(q),cv=$('canvas'),art=Art(cv),base=document.createElement('canvas'),bart=Art(base);
  const cur=()=>S.queue?S.i<S.queue.length?{...STEPS.find(s=>s.id===S.queue[S.i]),second:true}:{k:'end',pic:'end'}:STEPS[S.i];
  const askOf=s=>s.second?s.v:s,picOf=s=>s.second?s.v.pic:s.pic;
+ STEPS.forEach((s,i)=>s._i=i);
  let W=0,H=0,key='';
  function paint(){
   const r=$('.pic').getBoundingClientRect();if(!r.width)return;
@@ -129,31 +199,32 @@ function start(def,el,api={},saved){
  const plus=n=>n?`<span>+${n} seeds</span>`:'';
  const table=(t,o={})=>{const cell=(tag,r,c,v)=>{const hit=o.hit&&(o.hit[0]===r&&o.hit[1]===c||o.hit[0]===r&&c>=0&&o.hit[1]===-1||o.hit[1]===c&&r>=0&&o.hit[0]===-1);const a=o.tap&&!(r===-1&&c===-1);const cl=[hit?'hit':'',o.now&&o.now[0]===r&&o.now[1]===c?'now':''].join(' ').trim();return`<${tag}${tag==='th'?` scope="${r<0?'col':'row'}"`:''} class="${cl}">${a?`<button type="button" data-cell="${r},${c}">${v}</button>`:`<span>${v}</span>`}</${tag}>`};
   return`<div class="book"><table><thead><tr>${t.head.map((h,c)=>cell('th',-1,c-1,h)).join('')}</tr></thead><tbody>${t.rows.map((r,i)=>`<tr>${r.map((v,c)=>cell(c?'td':'th',i,c-1,v)).join('')}</tr>`).join('')}</tbody></table></div>`};
- const K={get S(){return S},table,fb:(ok,title,t,n)=>`<div class="fb ${ok?'':'n'}" role="status"><b>${title}${plus(n)}</b><p>${t}</p></div>`};
+ const K={get S(){return S},table,paint:()=>paint(),st:s=>S.c['s'+STEPS.indexOf(s)]??={},ready(){const b=$('[data-a=next]'),s=cur();if(b&&custom[s.k])b.disabled=!custom[s.k].ok(K,s)},redraw:q=>{draw();const t=q&&$(q);if(t)t.focus({preventScroll:true})},fb:(ok,title,t,n)=>`<div class="fb ${ok?'':'n'}" role="status"><b>${title}${plus(n)}</b><p>${t}</p></div>`};
  function page(s){
-  if(s.k==='end')return`<h1 tabindex="-1">${end.h}</h1>${end.t}<ul class="res">${ASK.map(x=>`<li>${x.name}<span>${{1:'Right first time',2:'Right on second look',0:'Worth another look'}[S.res[x.id]]}</span></li>`).join('')}</ul>${S.got?`<div class="word"><b>You collected ${S.got} seeds</b>${S.paid?`${S.paid} of them are for finishing the lesson.`:''}</div>`:''}<p class="note">${end.note}</p>`;
+  if(s.k==='end')return`<h1 tabindex="-1">${end.h}</h1>${end.t}${end.paper?`<div class="cite"><b>How it looks in a paper</b><q>${end.paper[0]}</q>${end.paper[1]}</div>`:''}<ul class="res">${ASK.map(x=>`<li><span>${x.name}</span><span>${{1:'Right first time',2:'Right on second look',0:'Worth another look'}[S.res[x.id]]}</span></li>`).join('')}</ul>${S.got?`<div class="word"><b>You collected ${S.got} seeds</b>${S.paid?`${S.paid} of them are for finishing the lesson.`:''}</div>`:''}${end.note?`<p class="note">${end.note}</p>`:''}`;
   const a=askOf(s);let h=(s.second?`<p class="tag">Second look: ${s.name}</p>`:'')+`<h1 tabindex="-1">${a.h}</h1>${typeof a.t==='function'?a.t(S):a.t||''}${a.table?table(a.table):''}`;
   if(custom[s.k])return h+custom[s.k].html(K,s);
   if(a.o){h+=`<div class="opts">${a.o.map(([t,ok],i)=>`<button type="button" class="opt ${S.done?ok?'right':S.pick===i?'wrong':'':S.pick===i?'pick':''}" data-o="${i}" aria-pressed="${S.pick===i}" ${S.done?'disabled':''}><span>${t}</span>${S.done?ok?IC.yes:S.pick===i?IC.no:'':''}</button>`).join('')}</div>`;if(S.done)h+=K.fb(a.o[S.pick][1],a.o[S.pick][1]?'That’s right':'Not quite',a.o[S.pick][2],S.last)}
   return h}
  function foot(s){
-  if(s.k==='end')return`${api.exit?'<button type="button" class="go" data-a="exit">Back to the greenhouse</button>':''}<button type="button" class="go ${api.exit?'alt':''}" data-a="again">Start again</button>`;
+  if(s.k==='end')return`${api.next?'<button type="button" class="go" data-a="on">Next lesson</button>':''}${api.exit?`<button type="button" class="go ${api.next?'alt':''}" data-a="exit">${api.next?'Greenhouse':'Back to the greenhouse'}</button>`:''}${api.next?'':'<button type="button" class="go alt" data-a="again">Start again</button>'}`;
   if(custom[s.k])return`<button type="button" class="go" data-a="next" ${custom[s.k].ok(K,s)?'':'disabled'}>Continue</button>`;
   if(s.k==='intro')return`<button type="button" class="go" data-a="next">${s.go}</button>`;
   return S.done?'<button type="button" class="go" data-a="next">Continue</button>':`<button type="button" class="go" data-a="check" ${S.pick===null?'disabled':''}>Check</button>`}
  function draw(isNew){const s=cur(),all=STEPS.length+(S.queue?.length||0),at=S.queue?STEPS.length+S.i:S.i,p=$('.prog');
   p.innerHTML=Array.from({length:all},(_,i)=>`<i class="${i<at?'on':''}"></i>`).join('');p.setAttribute('aria-valuemax',all);p.setAttribute('aria-valuenow',at);p.setAttribute('aria-valuetext',at>=all?'Finished':`Step ${at+1} of ${all}`);
-  $('.seeds').innerHTML=IC.seed+`<span>${S.got} seeds</span>`;$('.page').innerHTML=page(s);$('.foot').innerHTML=foot(s);paint();
+  $('.seeds').innerHTML=IC.seed+`<span>${S.got} seeds</span>`;$('.page').innerHTML=page(s);$('.foot').innerHTML=foot(s);custom[s.k]?.mount?.(K,$('.page'),s);paint();
   if(isNew){el.scrollIntoView({block:'start'});$('h1').focus({preventScroll:true})}}
  function still(){const b=$('.still');b.innerHTML=calm?IC.play:IC.pause;b.setAttribute('aria-label',calm?'Play animation':'Pause animation')}
  function next(){S.i++;S.pick=null;S.done=false;S.last=0;if(!S.queue&&S.i>=STEPS.length){S.queue=ASK.filter(x=>!S.res[x.id]).map(x=>x.id);S.i=0}if(cur().k==='end')S.paid=pay('lesson','lesson');draw(true)}
  function check(){const s=cur(),ok=!!askOf(s).o[S.pick][1];S.done=true;S.last=ok?pay(s.id,s.second?'second':'first'):0;S.res[s.id]=ok?s.second?2:1:0;draw();$('.fb').scrollIntoView({block:'nearest'});$('[data-a=next]').focus({preventScroll:true})}
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,s=cur();
   if(b.classList.contains('still')){calm=!calm;still()}
+  else if(d.y!==undefined||d.hood!==undefined){const c=S.c.y??={},k=STEPS.indexOf(s);if(d.hood!==undefined)c['h'+k]=!c['h'+k];else c[k]=c[k]===d.y?null:d.y;draw();$(d.hood!==undefined?'[data-hood]':`[data-y="${d.y}"]`).focus({preventScroll:true})}
   else if(d.o!==undefined){S.pick=+d.o;draw();$(`[data-o="${d.o}"]`).focus({preventScroll:true})}
   else if(d.a==='next')next();else if(d.a==='check')check();else if(d.a==='again'){S=fresh();draw(true)}
-  else if(d.a==='exit'){stop();api.exit()}
-  else if(custom[s.k]){const f=custom[s.k].click(K,d,s);draw();const t=$(f||'[data-a=next]');if(t&&!t.disabled)t.focus({preventScroll:true});$('.fb')?.scrollIntoView({block:'nearest'})}
+  else if(d.a==='exit'||d.a==='on'){stop();api.exit(d.a==='on')}
+  else if(custom[s.k]?.click){const f=custom[s.k].click(K,d,s);if(f===false)return;draw();const t=$(f||'[data-a=next]');if(t&&!t.disabled)t.focus({preventScroll:true});$('.fb')?.scrollIntoView({block:'nearest'})}
  },{signal:off.signal});
  const ro=new ResizeObserver(paint);ro.observe($('.pic'));
  const timer=setInterval(()=>{if(!calm&&!document.hidden){tick++;paint()}},160);
@@ -161,94 +232,5 @@ function start(def,el,api={},saved){
  still();draw();
  return{stop,snapshot:()=>S};
 }
-window.LessonKit={add(def){(window.LESSONS??={})[def.id]={title:def.title,stage:def.stage,start:(el,api,saved)=>start(def,el,api,saved)}},Art};
-})();
-(()=>{
-const PLANTS=[[4,'red'],[6,'yellow'],[3,'blue'],[5,'red']];
-const book=(n=8)=>({head:['Plant','Leaves','Flower'],rows:PLANTS.map(([l,c],i)=>['Plant '+(i+1),i*2<n?l:'',i*2+1<n?c:''])});
-const STEPS=[
-{k:'intro',pic:'shelf',h:'What are data?',t:'<p>You have just been given a small greenhouse. Four plants already live in it.</p><p>You want to keep track of them, so you take out a notebook. That is all you need to start with statistics.</p>',go:'Open the notebook'},
-{k:'record',pic:'record',h:'Look closely, then write it down',t:'<p>Plant 1 is done. Fill in the other three.</p>'},
-{k:'parts',pic:'shelf',h:'You just made data',t:S=>S.c.hit?'':'<p><strong>Data</strong> are facts you write down about things you have looked at. A table keeps them tidy, and its parts have names.</p>'},
-{k:'ask',id:'q1',name:'Spot a variable',pic:'shelf',h:'Which of these is a variable?',t:'<p>Think of your notebook.</p>',table:book(),o:[
- ['Plant 3',0,'Plant 3 is one of the things you looked at, so it is a case. A variable is something you note about every plant.'],
- ['Flower color',1,'You noted it for every plant, and it can differ from plant to plant.'],
- ['Red',0,'Red is what you wrote down for plants 1 and 4, so it is a value. The variable is flower color.']],
- v:{pic:'people',h:'A teacher notes how each student travels to school. Which one is the variable?',o:[
- ['Way of traveling',1,'It is noted for every student, and it can differ from one to the next.'],
- ['By bus',0,'“By bus” is what the teacher writes down for one student, so it is a value.'],
- ['One of the students',0,'A student is one of the things being looked at, so that is a case.']]}},
-{k:'ask',id:'q2',name:'Add a case',pic:'five',h:'You buy a fifth plant. What changes in your table?',table:book(),o:[
- ['It gets one more row',1,'Each plant is a case, and each case has its own row.'],
- ['It gets one more column',0,'A new column would be a new variable, such as height. A new plant is a new case, so it needs a row.'],
- ['One entry changes',0,'The entries for your four plants stay as they are. The new plant needs a row of its own.']],
- v:{pic:'shelf',h:'You decide to note the height of all your plants too. What changes in your table?',o:[
- ['It gets one more row',0,'A new row would be a new plant. Height is something you note about every plant.'],
- ['Nothing changes',0,'You need somewhere to write the heights down.'],
- ['It gets one more column',1,'Height is a new variable, and each variable has its own column.']]}},
-{k:'sort',pic:'shelf',h:'Two kinds of variables',t:S=>S.c.s>=4?'<p>In books, amounts are called <strong>numerical</strong> variables. Groups are called <strong>categorical</strong> variables.</p>':'<p>Some variables are <strong>amounts</strong>. You can say how much more one plant has than another.</p><p>Others only tell you which <strong>group</strong> something belongs to.</p>'},
-{k:'ask',id:'q3',name:'Tell amounts from groups',pic:'tables',h:'Your shelves are numbered 1, 2 and 3. For each plant, you note its shelf. What kind of variable is that?',o:[
- ['An amount, because it is a number',0,'The number is only a name here. Shelf 3 is not “more” than shelf 1. You could call them A, B and C instead.'],
- ['It is not a variable',0,'You note it for every plant and it can differ, so it is a variable.'],
- ['A group, because the number is only a name',1,'You could call the shelves A, B and C, and nothing would be lost.']],
- v:{pic:'shirts',h:'Players in a team wear numbers on their shirts. What kind of variable is the shirt number?',o:[
- ['A group, because it only tells players apart',1,'Number 10 is not twice as much as number 5. The number works like a name.'],
- ['An amount, because you can add the numbers up',0,'You can add them up, but the total means nothing. The number works like a name.'],
- ['An amount, because higher numbers are better',0,'A higher shirt number does not mean more of anything. It works like a name.']]}},
-{k:'ask',id:'q4',name:'Find the case in a study',pic:'people',h:'A psychologist asks three students about sleep and mood. What is a case here?',t:'<p>They rate their mood from 1 to 10.</p>',table:{head:['Student','Sleep','Mood'],rows:[['Ana','7 hours','6'],['Ben','5 hours','4'],['Cem','8 hours','7']]},o:[
- ['Mood',0,'Mood is noted for every student, so it is a variable.'],
- ['One student',1,'Each student has one row. In psychology, a case is often one person.'],
- ['7 hours',0,'That is what was written down for Ana’s sleep, so it is a value.']],
- v:{pic:'schools',h:'A researcher compares 12 schools. For each school, she notes the town and the number of pupils. What is a case here?',o:[
- ['One pupil',0,'She writes nothing down about single pupils. Each row describes a whole school.'],
- ['One town',0,'The town is noted for every school, so it is a variable.'],
- ['One school',1,'Each row describes a school. A case is not always a person.']]}},
-{k:'ask',id:'q5',name:'Plan a small study',pic:'study',h:'Do plants under a lamp grow more leaves?',t:'<p>A study starts with a question like this one. You put some plants under a lamp and leave others without. After a month, what do you need to write down for every plant?</p>',o:[
- ['If it had a lamp, and its number of leaves',1,'Your question connects these two variables, so you need both for every plant.'],
- ['Its number of leaves, and its flower color',0,'Then you could not tell which plants had a lamp. Your question is about the lamp and the leaves.'],
- ['If it had a lamp, and its flower color',0,'Then you could not tell which plants grew more leaves. Your question is about the lamp and the leaves.']],
- v:{pic:'people',h:'Do students who sleep longer remember more words? What do you need to write down for every student?',o:[
- ['Words remembered, and age',0,'Then you would not know how long each student slept.'],
- ['Hours of sleep, and words remembered',1,'The question connects these two variables, so you need both for every student.'],
- ['Hours of sleep, and favorite subject',0,'Then you would not know how many words each student remembered.']]}}
-];
-// what to fill in: plants 2 to 4, two facts each
-const TASK=[[1,0,[5,6,7]],[1,1,['red','yellow','blue']],[2,0,[2,3,4]],[2,1,['red','yellow','blue']],[3,0,[4,5,6]],[3,1,['red','yellow','blue']]];
-const CARDS=[['Number of leaves',0,'You can count leaves, and 6 leaves are 2 more than 4.'],['Flower color',1,'Red is not more or less than blue. It is just a different group.'],['Height in centimeters',0,'You can measure it, and say how much taller one plant is.'],['Clay pot or plastic pot',1,'Each plant belongs to one of the two groups.']];
-const custom={
-record:{ok:K=>(K.S.c.n||0)>=6,
- html(K){const n=K.S.c.n||0,q=TASK[n];return(q?`<p class="tag">Plant ${q[0]+1}: ${q[1]?'what color is its flower?':'how many leaves does it have?'}</p><div class="chips">${q[2].map(v=>`<button type="button" class="chip" data-v="${v}">${v}</button>`).join('')}</div>`+(K.S.c.miss?K.fb(0,'Look again',q[1]?'Look at the flower on top of the plant with the arrow.':'Count the leaves on both sides of the stem, on the plant with the arrow.'):''):K.fb(1,'Your notebook is full','You looked at four plants and wrote down two facts about each one.'))+K.table(book(n+2),q?{now:[q[0],q[1]]}:{})},
- click(K,d){if(d.v===undefined)return;const c=K.S.c,q=TASK[c.n||0];if(String(PLANTS[q[0]][q[1]])===d.v){c.n=(c.n||0)+1;c.miss=0;return c.n<6?'.chip':0}c.miss=1;return`[data-v="${d.v}"]`}},
-parts:{ok:K=>{const f=K.S.c.f||{};return f.row&&f.col&&f.cell},
- html(K){const c=K.S.c,f=c.f||{},n=['row','col','cell'].filter(k=>f[k]).length,h=c.hit;let w='<p class="tag">Tap a plant’s name, a column heading and a single entry.</p>';
-  if(h){const[r,k]=h,V=['leaves','flower color'];w=k<0?`<div class="word" role="status"><b>A row is a case</b>A case is one of the things you looked at. Here, every case is a plant. This one is plant ${r+1}.</div>`:r<0?`<div class="word" role="status"><b>A column is a variable</b>A variable is something you note about every case. It can differ from one case to the next. This one is ${k?'flower color':'the number of leaves'}.</div>`:`<div class="word" role="status"><b>An entry is a value</b>A value is what you wrote down for one case. For plant ${r+1}, the value for ${V[k]} is ${PLANTS[r][k]}.</div>`;
-   w+=n<3?`<p class="tag">${n} of 3 found. Now tap ${!f.row?'a plant’s name':!f.col?'a column heading':'a single entry'}.</p>`:'<p class="tag">You found all three.</p>'}
-  return w+K.table(book(),{tap:1,hit:h})},
- click(K,d){if(!d.cell)return;const c=K.S.c,[r,k]=d.cell.split(',').map(Number);c.hit=[r,k];c.f={...c.f,[k<0?'row':r<0?'col':'cell']:1};return`[data-cell="${d.cell}"]`}},
-sort:{ok:K=>(K.S.c.s||0)>=4,
- html(K){const c=K.S.c,n=c.s||0,q=CARDS[n],bin=b=>CARDS.slice(0,n).filter(x=>x[1]===b).map(x=>`<p>${x[0]}</p>`).join('');
-  return(q?`<p class="tag">${q[0]}</p><div class="chips"><button type="button" class="chip" data-b="0">Amount</button><button type="button" class="chip" data-b="1">Group</button></div>`:'')
-  +(c.say?K.fb(c.say[0],c.say[0]?'Yes':'Not quite',c.say[1]):'')+`<div class="bins"><div><b>Amounts</b>${bin(0)}</div><div><b>Groups</b>${bin(1)}</div></div>`},
- click(K,d){if(d.b===undefined)return;const c=K.S.c,q=CARDS[c.s||0],ok=q[1]===+d.b;c.say=[ok,ok?q[2]:q[1]?'Can you say how much more one has than another? Here you can only say which group it is in.':'You can say how much more one plant has than another, so it is an amount.'];if(ok)c.s=(c.s||0)+1;return c.s<4||!ok?`[data-b="${d.b}"]`:0}}
-};
-const FOLK=[{skin:'#e8b88a',hair:'#5b3a26',top:'#a84a28',top2:'#c9683f',long:1},{skin:'#c98a5c',hair:'#2a1813',top:'#5f8a78',top2:'#7ba894'},{skin:'#f0cfa8',hair:'#dc9a45',top:'#6f7338',top2:'#8c9148'}];
-function scene(a,p,{W,H,B,t,S}){
- const at=(i,n)=>Math.round(W*(i+.5)/n),sw=i=>Math.round(Math.sin(t/7+i*2)*.6),say=PLANTS.map(([l,c],i)=>`Plant ${i+1} has ${l} leaves and a ${c} flower.`).join(' ');
- const tall=H>100,ly=tall?H-116:0,lamps=(xs,on)=>{if(tall)xs.forEach(x=>a.lamp(x,Math.max(10,ly+22),W,H,on))};
- if(p==='shelf'||p==='record'||p==='five'||p==='end'){
-  const L=p==='five'?[...PLANTS,[2,null]]:PLANTS,n=L.length,q=p==='record'?TASK[S.c.n||0]:null;
-  lamps([at(0,2),at(1,2)],1);if(!tall)a.glow(at(0,2),B-30,38,W,H),a.glow(at(1,2),B-30,38,W,H);
-  a.bench(2,B-1,W-4,H);L.forEach(([l,c],i)=>a.plant(at(i,n),B,l,c,sw(i)));
-  if(q){const[l]=PLANTS[q[0]];a.arrow(at(q[0],n),B-10-8-l*4-11+(t>>2&1))}
-  return'Plants on a wooden bench in a greenhouse at night. '+say+(p==='five'?' Plant 5 is new and has 2 leaves.':'')}
- if(p==='tables'){lamps([at(0,2),at(1,2)],1);const w=Math.floor(W/3)-6;for(let i=0;i<3;i++){const m=at(i,3);a.bench(m-(w>>1),B-6,w,H);[[4,'red'],[3,'blue'],[5,'yellow']].slice(i,i+1).forEach(([l,c])=>a.plant(m+5,B-5,l,c,sw(i)));a.sign(m-(w>>1)+2,B-18,i+1)}return'Three shelves with the numbers 1, 2 and 3, each with a plant'}
- if(p==='study'){const m=at(0,2);if(!tall)a.lamp(m,4,W,H);else a.lamp(m,Math.max(10,ly+30),W,H);a.bench(2,B-1,W-4,H);[4,5,3,4].forEach((l,i)=>a.plant(at(i,4),B,l,null));return'Two plants under a lamp and two plants without one'}
- a.px(0,B,W,13,'#5b3a26');a.px(0,B,W,1,'#8f5c37');for(let i=0;i<W;i+=19)a.px(i,B+1,1,12,'#3d2619');
- if(p==='schools'){for(let i=0;i<3;i++)a.house(at(i,3)-14,B+4,['#a84a28','#8f5c37','#6f7338'][i]);return'Three school buildings'}
- a.glow(W>>1,B-14,46,W,H);
- FOLK.forEach((o,i)=>a.person(at(i,3)-6,B+6-(((t>>3)+i)%5===0?1:0),p==='shirts'?{...o,n:[5,10,7][i]}:o));
- return p==='shirts'?'Three players with the shirt numbers 5, 10 and 7':'Three students standing in the greenhouse';
-}
-LessonKit.add({id:'what-are-data',title:'What are data?',stage:1,STEPS,custom,scene,
- end:{h:'Now you know what data are',t:'<p>Data are facts you write down about things you have looked at. Each <strong>case</strong> has a row, each <strong>variable</strong> has a column, and each entry is a <strong>value</strong>.</p>',note:'The plants, people and studies are invented. Next on the path: samples, or who you ask and why it matters.'}});
+window.LessonKit={ui:UI,add(def){(window.LESSONS??={})[def.id]={title:def.title,max:20+5*def.STEPS.filter(s=>s.id).length,start:(el,api,saved)=>start(def,el,api,saved)}},Art};
 })();

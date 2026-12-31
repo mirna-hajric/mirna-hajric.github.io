@@ -12,7 +12,7 @@ To try it, unzip the folder and open `index.html` in a browser.
 4. Open Settings, then Pages. Under "Branch", choose `main` and `/ (root)`, and save.
 5. After a few minutes the app is at `https://YOUR-NAME.github.io/stats-greenhouse/`.
 
-To update the app later, upload the changed files again in the same way.
+To update the app later, upload the changed files again in the same way. In `index.html`, raise the number after `?v=` each time, so that browsers fetch the new files.
 
 ## What is in here
 
@@ -20,8 +20,11 @@ To update the app later, upload the changed files again in the same way.
 - `character.js`: the pixel character and all clothes.
 - `items.js`: plants, lights, decorations and animals, with their prices.
 - `world.js`: the greenhouse, landscape, weather and light.
-- `practice.js`: the short practice questions.
-- `lessons/`: the full lessons.
+- `practice.js`: the short practice rounds.
+- `lessons/levels.js`: the levels, and which lessons and practice rounds belong to them.
+- `lessons/level-0.js`, `lessons/level-1.js`: the lessons themselves, one file per level.
+- `lessons/kit.js`: the engine that all lessons share, with formulas, matrices and charts.
+- `lessons/scenes.js`: the pixel pictures in the lessons.
 - `save.js`: saving and loading copies.
 - `fonts/`: Jersey 10 and VT323, both under the SIL Open Font License.
 

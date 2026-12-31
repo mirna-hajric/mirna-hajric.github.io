@@ -11,6 +11,7 @@ const IC={seed:ic(['...oo..','..oaao.','.oabao.','oabaao.','oaaaao.','.oaao..','
  x:ic(['##...##','###.###','.#####.','..###..','.#####.','###.###','##...##'],{'#':D}),xl:ic(['##...##','###.###','.#####.','..###..','.#####.','###.###','##...##'],{'#':C}),
  pause:ic(['##.##','##.##','##.##','##.##','##.##'],{'#':C}),play:ic(['##...','####.','#####','####.','##...'],{'#':C}),
  day:ic(['...#...','.#...#.','..###..','#.###.#','..###..','.#...#.','...#...'],{'#':'#f0b45a'}),dusk:ic(['...#...','.#...#.','..###..','#.###.#','#######','.......','.#####.'],{'#':'#e08a4a'}),night:ic(['..###..','.##....','##.....','##.....','##....#','.######','..####.'],{'#':'#f6e8cc'}),
+ packet:ic(['ooooooooo','owwwwwwwo','ooooooooo','orrrrrrro','orrrgrrro','orrgggrro','orrrgrrro','orrrrrrro','oRRRRRRRo','ooooooooo'],{o:D,w:'#f6e8cc',r:'#cf9434',R:'#a86c24',g:'#4d642c'}),more:ic(['#######','.#####.','..###..','...#...'],{'#':D}),less:ic(['...#...','..###..','.#####.','#######'],{'#':D}),
  down:ic(['#######','.#####.','..###..','...#...'],{'#':'#f0b45a'}),up:ic(['...#...','..###..','.#####.','#######'],{'#':'#f0b45a'}),right:ic(['#...','##..','###.','####','###.','##..','#...'],{'#':'#f0b45a'}),left:ic(['...#','..##','.###','####','.###','..##','...#'],{'#':'#f0b45a'}),
  gear:ic(['...###...','.#.###.#.','.#######.','###...###','###...###','###...###','.#######.','.#.###.#.','...###...'],{'#':C}),info:ic(['.#####.','#######','###.###','#######','##..###','###.###','###.###','##...##','.#####.'],{'#':C}),lock:ic(['.ooo.','o...o','ooooo','oyyyo','ooooo'],{o:D,y:'#f0b45a'})};
 const I=k=>`<i>${IC[k]}</i>`;document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=IC[e.dataset.ic]);
@@ -18,7 +19,7 @@ const I=k=>`<i>${IC[k]}</i>`;document.querySelectorAll('[data-ic]').forEach(e=>e
 const PAY={first:5,second:3,lesson:20},KEY='stats-greenhouse-v1',GROW=[10,30];
 const HOUSE=[['Small greenhouse',0],['Long greenhouse',150],['Grand greenhouse',320]];
 const fresh=()=>({v:1,rev:0,made:false,name:'',look:{...P.START,dyes:{}},paid:{},items:{},wear:{},level:0,placed:[],uid:1,prog:{},stash:{}});
-let S=fresh(),view='make',tab='',trial=null,drill=null,lesson=null,test=0;
+let S=fresh(),level=null,view='make',tab='',trial=null,drill=null,lesson=null,test=0;
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const spent=()=>Object.entries(S.items).reduce((a,[k,n])=>a+(ITEMS[k]?ITEMS[k].price*n:0),0)+Object.keys(S.wear).reduce((a,k)=>{const[s,i]=k.split(':');return a+(P.SLOTS[s]?.opts[i]?.price||0)},0)+HOUSE.slice(0,S.level+1).reduce((a,h)=>a+h[1],0)-(S.gift||0);
 const bal=()=>Math.max(0,sum(S.paid)-spent());
@@ -126,11 +127,14 @@ const V={
   <div class="box"><h2>Save a copy</h2><p>You don’t need an account. Everything is stored on this device${ref?', and also with your Claude account while you open the app in Claude':''}. Clearing your browser data can delete it, so keep a copy, or take one to a new phone.</p><div class="row">${filer?'<button type="button" class="go" id="file">Save as a file</button>':''}<button type="button" class="${filer?'alt':'go'}" id="copy">Copy as text</button></div><div id="out"></div></div>`)
   +`<div class="box"><h2>Load a copy</h2><p>Choose the file you saved, or paste the text.</p><div class="row"><input type="file" id="pick" accept=".json,.txt,application/json,text/plain"><label class="alt" for="pick">Choose a file</label></div><label for="paste">Or paste it here<textarea id="paste" spellcheck="false" autocomplete="off"></textarea></label><div class="row"><button type="button" class="alt" id="load">Load the text</button></div></div>`
   +(make?'':`${old?`<div class="box"><h2>Undo the last load</h2><p>Bring back ${esc(old.name||'Gardener')}’s greenhouse, which was here before.</p><div class="row"><button type="button" class="alt" id="undo">Bring it back</button></div></div>`:''}<div class="box"><h2>Tour</h2><p>See the short introduction again.</p><div class="row"><button type="button" class="alt" id="again">Start the tour</button></div></div><div class="box"><h2>Delete my data</h2><p>Removes everything and starts from the beginning.</p><div class="row"><button type="button" class="alt" id="wipe">Delete everything</button></div></div>`)},
- learn(){if(drill)return V.drill();const L=Object.entries(window.LESSONS||{}),max={'what-are-data':45};
-  return`<p>A right answer earns 5 seeds, or 3 on a second look. Finishing a lesson earns 20. Wrong answers never cost anything.</p><h2>Lessons</h2>`+L.map(([id,l])=>{const g=sum(Object.fromEntries(Object.entries(S.paid).filter(([k])=>k.startsWith(id+'/'))));return card(l.title,g,max[id]||45,`data-lesson="${id}"`,S.prog[id]?'Continue':g?'Play again':'Start')}).join('')
-   +'<h2>Quick practice</h2>'+PRACTICE.map(r=>{const g=r.q.reduce((a,_,i)=>a+(S.paid[`${r.id}/q${i+1}`]||0),0);return card(r.title,g,r.q.length*5,`data-drill="${r.id}"`,g?'Play again':'Start')}).join('')},
+ learn(){if(drill)return V.drill();const now=nextUp(),open=level??(now?levelOf(now):0),got=id=>sum(Object.fromEntries(Object.entries(S.paid).filter(([k])=>k.startsWith(id+'/'))));
+  return`<p>A right answer earns 5 seeds, or 3 on a second look. Finishing a lesson earns 20. Wrong answers never cost anything.</p>`+LEVELS.map((l,i)=>{if(!l.lessons)return'';const n=l.lessons.filter(finished).length,all=l.lessons.length,is=i===open;
+   return`<section class="lvl"><button type="button" class="lvh" data-level="${i}" aria-expanded="${is}"><span>Level ${i}</span><b>${esc(l.t)}</b><span class="soft">${n===all?`All ${all} lessons done`:`${n} of ${all} lessons done`}</span>${I(is?'less':'more')}</button>`
+   +(is?`<div class="lvb">${l.lessons.map(id=>card(LESSONS[id].title,got(id),LESSONS[id].max,`data-lesson="${id}"`,S.prog[id]?'Continue':finished(id)?'Play again':'Start',id===now)).join('')}<h2>Practice</h2>${l.practice.map(id=>{const r=PRACTICE.find(x=>x.id===id),g=r.q.reduce((a,_,i)=>a+(S.paid[`${id}/q${i+1}`]||0),0);return card(r.title,g,r.q.length*5,`data-drill="${id}"`,g?'Play again':'Start')}).join('')}</div>`:'')+'</section>'}).join('')
+   +`<h2>Still in their seed bags</h2><p class="soft">These levels are being written.</p><ul class="bags">${LEVELS.map((l,i)=>l.lessons?'':`<li>${I('packet')}<span>Level ${i}<b>${esc(l.t)}</b></span></li>`).join('')}</ul><button type="button" class="link" id="books">Books behind the lessons</button>`},
  drill(){const d=drill,r=d.r;if(d.end)return`<h2>${r.title}: done</h2><div class="fb"><b>${d.got?`You earned ${d.got} seeds`:'Nicely repeated'}</b>${d.first} of ${r.q.length} right the first time.${d.got?'':' You had already collected these seeds.'}</div>`;
   const q=r.q[d.list[d.at]],n=d.pick;let h=`<p class="soft">${d.second?'Second look':`Question ${d.at+1} of ${d.list.length}`}</p><h2 style="font-size:31px" tabindex="-1" id="qh">${esc(q.h)}</h2>`;
+  if(q.cloud){const p=LessonKit.ui.plot({x:[0,12],y:[0,12],h:190});h+=p.svg(q.cloud.map(([x,y])=>LessonKit.ui.dot(p.X(x),p.Y(y))).join(''),`${q.cloud.length} plants in a chart`)}
   if(q.bars){const[l,v,c]=q.bars,m=Math.max(...v);h+=`<div role="img" aria-label="Bar chart. ${esc(c)}: ${l.map((x,i)=>`${x}: ${v[i]}`).join(', ')}"><div class="bars">${v.map(x=>`<div><span style="text-align:center">${x}</span><i class="${x?'':'z'}" style="height:${Math.round(x/m*84)}px"></i></div>`).join('')}</div><div class="labs">${l.map(x=>`<span>${x}</span>`).join('')}</div><p class="cap">${esc(c)}</p></div>`}
   h+=`<div class="opts">${q.o.map(([t,ok],i)=>`<button type="button" class="opt ${n===null?'':ok&&(q.o[n][1]||d.second)?'right':n===i?ok?'right':'wrong':''}" data-ans="${i}" ${n===null?'':'disabled'}>${esc(t)}</button>`).join('')}</div>`;
   if(n!==null)h+=`<div class="fb ${q.o[n][1]?'':'n'}" role="status"><b><span>${q.o[n][1]?'That’s right':'Not quite'}</span>${d.last?`<span>+${d.last} seeds</span>`:''}</b>${esc(q.o[n][2])}${!q.o[n][1]&&!d.second?' You’ll see this one again at the end.':''}</div>`;return h},
@@ -138,7 +142,7 @@ const V={
 };
 const swatch=(L,cur,k)=>`<div class="sw" role="group">${L.map(([i,h,n,p])=>`<button type="button" data-col="${k}:${i}" style="background:${h}" aria-label="${esc(n)}${p?`, ${p} seeds`:''}" title="${esc(n)}" aria-pressed="${cur===i}">${p?I('lock'):''}</button>`).join('')}</div>`;
 const buy=(c,a)=>{const m=c-bal();return`<button type="button" class="go" ${a} ${m>0?'disabled':''}>${I('seed')}${c}${m>0?` (${m} short)`:''}</button>`};
-const card=(t,g,max,a,b)=>`<div class="card"><h2>${esc(t)}</h2><p class="soft">${g} of ${max} seeds collected</p><button type="button" class="${g>=max?'alt':'go'}" ${a} aria-label="${b}: ${esc(t)}">${b}</button><div class="meter"><i style="width:${Math.min(100,g/max*100)}%"></i></div></div>`;
+const card=(t,g,max,a,b,now)=>`<div class="card ${now?'now':''}"><h2>${esc(t)}</h2><p class="soft">${now?'Next for you. ':''}${g} of ${max} seeds collected</p><button type="button" class="${g>=max?'alt':'go'}" ${a} aria-label="${b}: ${esc(t)}">${b}</button><div class="meter"><i style="width:${Math.min(100,g/max*100)}%"></i></div></div>`;
 const TABS={make:['skin','hair','eyes','shirt','jacket','pants','shoes','head','face','extra','held'].map(k=>[k,P.SLOTS[k].n]),shop:[['plants','Plants'],['lights','Lights'],['decor','Decorations'],['pets','Companions'],['clothes','Clothes'],['house','Greenhouse']]};TABS.wear=TABS.make;
 function render(top){const b=$('#body'),y=b.scrollTop,T=TABS[view],d=view==='make'||view==='wear';
  const tx=$('#tabs').scrollLeft;$('#tabs').innerHTML=T?T.map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join(''):'';$('#tabs').scrollLeft=tx;
@@ -155,8 +159,9 @@ const starter=()=>{S.items={fern:1,lantern:1};S.gift=ITEMS.fern.price+ITEMS.lant
 const equip=(s,i)=>{S.look={...S.look,[s]:i};W.look=S.look;save()};
 const NAMES=['Fern','Ivy','Basil','Sage','Juniper','Clover','Hazel','Willow','Moss','Poppy','Rowan','Marigold','Olive','Bramble','Thistle','Maple','Aster','Linden','Pip','Sprout','Bean','Pickle','Acorn','Nettle','Captain Cactus','Professor Fern','Doctor Daisy','Agent Acorn','Median Moss','Random Rowan','Outlier Olive','Bell Curve Basil'];
 // ---------- lessons and practice ----------
-function openLesson(id){const el=$('#lesson');el.hidden=false;W.off=true;const out=()=>{lesson=null;el.hidden=true;el.innerHTML='';W.off=false;save();hud();show('home')};
- lesson={id,run:LESSONS[id].start(el,{award,look:S.look,exit(){delete S.prog[id];out()}},S.prog[id])};
+const ORDER=LEVELS.flatMap(l=>l.lessons||[]),finished=id=>!!S.paid[id+'/lesson'],levelOf=id=>LEVELS.findIndex(l=>l.lessons?.includes(id)),nextUp=()=>ORDER.find(id=>!finished(id));
+function openLesson(id){const el=$('#lesson'),after=ORDER[ORDER.indexOf(id)+1];level=null;el.hidden=false;el.scrollTop=0;W.off=true;const out=()=>{lesson=null;el.hidden=true;el.innerHTML='';W.off=false;save();hud();show('home')};
+ lesson={id,run:LESSONS[id].start(el,{award,look:S.look,next:!!after,exit(on){delete S.prog[id];out();if(on)openLesson(after)}},S.prog[id])};
  const b=document.createElement('button');b.type='button';b.className='leave';b.innerHTML=I('xl');b.setAttribute('aria-label','Leave the lesson. Your place is kept.');b.onclick=e=>{e.stopPropagation();keep();lesson.run.stop();out()};el.querySelector('.bar')?.prepend(b)}
 function keep(){if(!lesson)return;const s=lesson.run.snapshot();if(s?.queue&&s.i>=s.queue.length)delete S.prog[lesson.id];else S.prog[lesson.id]=JSON.parse(JSON.stringify(s))}
 $('#lesson').addEventListener('click',()=>setTimeout(()=>{if(lesson){keep();save()}}));
@@ -174,6 +179,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.cloth){const[s,i]=d.cloth.split(':'),x=P.SLOTS[s].opts[i];if(x.price<=bal()){S.wear[d.cloth]=1;equip(s,+i);hud();render();toast(`You’re wearing it: ${x.name}`)}}
  else if(d.wear){const[s,i]=d.wear.split(':');equip(s,+i);toast('You’re wearing it')}
  else if(d.house){const i=+d.house;if(HOUSE[i][1]<=bal()){S.level=i;save();sync();hud();render();toast(`Welcome to your ${HOUSE[i][0].toLowerCase()}`)}}
+ else if(d.level!==undefined){const now=nextUp(),was=level??(now?levelOf(now):0);level=was===+d.level?-1:+d.level;render();refocus(`[data-level="${d.level}"]`);$(`[data-level="${d.level}"]`).scrollIntoView({block:'nearest'})}
  else if(d.lesson)openLesson(d.lesson);else if(d.drill)begin(d.drill);else if(d.ans!==undefined)answer(+d.ans);
  else if(d.sel){W.sel=W.sel===+d.sel?null:+d.sel;const p=S.placed.find(q=>q.u===W.sel);if(p)W.cam=p.x;render();refocus(`[data-sel="${d.sel}"]`)}
  else if(d.out){const{age=0,...was}=S.stash?.[d.out]?.pop()||{},p=place(d.out,{...was,w:Date.now()-age});W.sel=p.u;save();render()}
@@ -181,6 +187,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   case'close':show(S.made?'home':'make');$('#scene').focus({preventScroll:true});break;
   case'begin':show('make');break;
   case'info':$('#about').showModal();break;case'shut':$('#about').close();break;
+  case'books':$('#credits').showModal();break;case'shut2':$('#credits').close();break;
   case'opts':case'have':show('opts');break;
   case'tnext':if(TOUR[tour].b2){endTour();openLesson('what-are-data')}else goTour(tour+1,true);break;
   case'tend':endTour();cv.focus({preventScroll:true});break;
@@ -234,7 +241,7 @@ function arrows(el,ways,home=document.body,area=()=>el.getBoundingClientRect(),t
   for(const[d,b]of L){b.hidden=!r.width||!r.height||rest[d]<8;if(b.hidden)continue;const s=b.style;
    if(d==='up'||d==='down'){s.left=mid+'px';s.top=(d==='up'?r.top-3:Math.min(r.bottom-22,innerHeight-32))+'px'}else{s.top=r.top+'px';s.height=el.clientHeight+'px';s.left=(d==='left'?r.left:r.right-30)+'px'}}};
  const ask=()=>{due||=requestAnimationFrame(set)};el.addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);new ResizeObserver(ask).observe(el);new MutationObserver(ask).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['height','hidden']})}
-arrows($('#tabs'),['left','right']);arrows($('#body'),['up','down']);arrows($('#about'),['up','down'],$('#about'));
+arrows($('#tabs'),['left','right']);arrows($('#body'),['up','down']);arrows($('#about'),['up','down'],$('#about'));arrows($('#credits'),['up','down'],$('#credits'));
 arrows($('#lesson'),['down'],document.body,()=>{const p=$('#lesson .page')?.getBoundingClientRect(),f=$('#lesson .foot')?.getBoundingClientRect();return p&&f?{left:p.left,width:p.width,top:0,bottom:f.top,height:f.top}:{width:0}},' over');
 // ---------- start ----------
 W.calm=matchMedia('(prefers-reduced-motion:reduce)').matches;

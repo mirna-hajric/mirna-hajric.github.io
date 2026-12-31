@@ -1,0 +1,8 @@
+// The course: which lessons and practice rounds belong to which level, in the recommended order.
+// A level without lessons is shown as a closed seed bag.
+window.LEVELS=[
+{t:'First steps',lessons:['what-are-data','kinds','measure','average','samples','intervals','pvalues','errors'],practice:['charts','averages','luck']},
+{t:'From matrices to correlation',lessons:['matrix','multiply','covariance','covmatrix','correlation','fooled'],practice:['tables']},
+{t:'Linear models'},{t:'Groups and moderation'},{t:'Causes, then structural equation models'},{t:'Multilevel models'},{t:'Multilevel SEM'},
+{t:'Longitudinal multilevel models'},{t:'Longitudinal multilevel SEM'},{t:'Random-intercept cross-lagged panel models'},{t:'DSEM and continuous time'}
+];
