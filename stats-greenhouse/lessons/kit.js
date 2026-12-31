@@ -176,6 +176,8 @@ const UI={
   const nodes=Object.values(N).map(({L,x,y,q,W,H})=>(q.oval?`<ellipse cx="${x}" cy="${y}" rx="${W/2}" ry="${H/2}" fill="${q.on?'#f0b45a':q.c||'#dbe8cf'}" stroke="#1d1210" stroke-width="3"/>`:`<rect x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" fill="${q.on?'#f0b45a':q.c||'#f6e8cc'}" stroke="#1d1210" stroke-width="3"/>`)+L.map((s,i)=>`<text x="${x}" y="${y+5+(i-(L.length-1)/2)*18}" text-anchor="middle">${s}</text>`).join('')).join('');
   const say=o.say||(o.a||[]).map(([f,t,q={}])=>`${N[f].L.join(' ')} ${q.none?'and':q.both?'goes with':'points to'} ${N[t].L.join(' ')}${q.t!==undefined?', '+q.t:''}`).join('. ');
   return`<div class="plot"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${say.replace(/<[^>]*>/g,'').replace(/"/g,'')}">${arrows}${nodes}</svg></div>`},
+ // sliders that redraw a picture while they move: l = [[id, key in c], …], draw() fills the page, done() runs when a slider stops
+ live(K,root,c,l,draw,done,say=U.one){for(const[id,k]of l){const e=root.querySelector('#'+id);if(!e)return;e.addEventListener('input',()=>{c[k]=Math.round(+e.value*100)/100;root.querySelector(`#${id}-v`).textContent=say(c[k]);draw()});e.addEventListener('change',done)}},
  // the best line through some points: start, slope, what is left over, and the standard error of the slope
  fit(v){const a=v.map(q=>q[0]),b=v.map(q=>q[1]),xx=U.cov(a,a)*(v.length-1),k=U.cov(a,b)/U.cov(a,a),i=U.mean(b)-k*U.mean(a),ss=v.reduce((s,[x,y])=>s+(y-i-k*x)**2,0);return{a:i,b:k,ss,se:Math.sqrt(ss/(v.length-2)/xx)}}
 };

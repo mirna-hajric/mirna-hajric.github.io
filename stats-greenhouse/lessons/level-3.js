@@ -1,9 +1,7 @@
 // Level 3: Groups and moderation
 (()=>{
-const U=LessonKit.ui,{fr,sy,one,num,chips,chip,stats,slide,tbl,chart,under,line,dots,misses}=U;
+const U=LessonKit.ui,{fr,sy,one,num,chips,chip,stats,slide,tbl,chart,under,line,dots,misses,live}=U;
 const BLUE='#4d7f9e',GOLD='#f0b45a',INK='#1d1210';
-// one or more sliders that redraw a picture while they move: l = [[id, key], …], draw(c) fills the page, done(c) runs when a slider stops
-const live=(K,root,c,l,draw,done,say=one)=>{for(const[id,k]of l){const e=root.querySelector('#'+id);if(!e)return;e.addEventListener('input',()=>{c[k]=+e.value;root.querySelector(`#${id}-v`).textContent=say(c[k]);draw()});e.addEventListener('change',done)}};
 const flag=(x,y,t,col,a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:${col};font-size:19px">${t}</text>`;
 
 // ---------- Two groups ----------

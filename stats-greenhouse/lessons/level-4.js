@@ -1,9 +1,7 @@
 // Level 4: Causes, then structural equation models
 (()=>{
-const U=LessonKit.ui,{fr,rt,sy,mat,one,num,lim,chips,chip,stats,slide,tbl,chart,under,line,net}=U;
+const U=LessonKit.ui,{fr,rt,sy,mat,one,num,lim,chips,chip,stats,slide,tbl,chart,under,line,net,live}=U;
 const BLUE='#4d7f9e',GOLD='#f0b45a',RED='#d0562f',PALE='#b9a07a',INK='#1d1210',p2=v=>num(v,2,false);
-// sliders that redraw a picture while they move: l = [[id, key], …]
-const live=(K,root,c,l,draw,done,say=one)=>{for(const[id,k]of l){const e=root.querySelector('#'+id);if(!e)return;e.addEventListener('input',()=>{c[k]=Math.round(+e.value*100)/100;root.querySelector(`#${id}-v`).textContent=say(c[k]);draw()});e.addEventListener('change',done)}};
 const word=U.word;
 
 // ---------- Cause or correlation? ----------
