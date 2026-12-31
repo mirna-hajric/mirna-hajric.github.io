@@ -10,5 +10,6 @@ window.LEVELS=[
 {t:'Multilevel SEM',lessons:['splitcov','mlpath','mlfactor','climate'],practice:['msem']},
 
 {t:'Longitudinal multilevel models',lessons:['longwide','growth','timezero','faster','updown','threelevels'],practice:['overtime']},
-{t:'Longitudinal multilevel SEM'},{t:'Random-intercept cross-lagged panel models'},{t:'DSEM and continuous time'}
+{t:'Longitudinal multilevel SEM',lessons:['growfactor','sametime','parallel','growclusters'],practice:['pickgrowth']},
+{t:'Random-intercept cross-lagged panel models'},{t:'DSEM and continuous time'}
 ];
