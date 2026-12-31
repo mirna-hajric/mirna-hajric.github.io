@@ -141,6 +141,7 @@ const UI={
  dot:(x,y,c='#6f8a3a',a='')=>`<g ${a} transform="translate(${Math.round(x)} ${Math.round(y)})" shape-rendering="crispEdges"><path d="M-3-7h6v2h2v2h2v6h-2v2h-2v2h-6v-2h-2v-2h-2v-6h2v-2h2z" fill="#1d1210"/><path d="M-3-5h6v2h2v6h-2v2h-6v-2h-2v-6h2z" fill="${c}"/><path d="M-3-5h4v2h-4z" fill="#ffffff66"/></g>`,
  // lets people drag the things marked data-p, or move them with the arrow keys
  drag(svg,pl,step,move){let p=null;const at=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[pl.x(q.x),pl.y(q.y)]};
+  svg.addEventListener('touchstart',e=>{if(e.target.closest('[data-p]'))e.preventDefault()},{passive:false}); // a finger on a plant moves the plant, not the page
   svg.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-p]');if(!g)return;p=+g.dataset.p;svg.setPointerCapture(e.pointerId);e.preventDefault();g.focus({preventScroll:true})});
   svg.addEventListener('pointermove',e=>{if(p!==null)move(p,...at(e))});for(const k of['pointerup','pointercancel'])svg.addEventListener(k,()=>p=null);
   svg.addEventListener('keydown',e=>{const g=e.target.closest('[data-p]'),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(g&&d){e.preventDefault();move(+g.dataset.p,null,null,d[0]*step,d[1]*step)}})},
