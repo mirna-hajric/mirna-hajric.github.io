@@ -35,7 +35,14 @@ const award=({id,kind})=>{const n=PAY[kind]||0;if(!n||S.paid[id])return 0;const 
 // ---------- saving: this browser at once, the account when it answers ----------
 let kept=true,filer=null,ref=null,busy=false,dirty=false,timer=0;
 const good=d=>d&&d.v===1&&d.look&&d.paid&&Array.isArray(d.placed);
-const keepHere=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));kept=true}catch{kept=false}};
+// Several tabs can be open at once, and they share one saved greenhouse. seen is the version this tab last read or wrote.
+// If another tab has saved since then, take over its version first, so that an old tab never overwrites a newer greenhouse.
+let seen=0;const stored=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}},moved=()=>(stored()?.rev??0)!==seen;
+const keepHere=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));seen=S.rev;kept=true}catch{kept=false}};
+function catchUp(){if(!kept||!moved())return;const d=stored(),was=S.made;if(d&&!good(d))return;seen=d?.rev??0;if(d&&!d.made&&S.made)return;S=d?{...fresh(),...d}:fresh();
+ if(d&&(lesson||drill)){sync();hud();return}if(lesson){lesson.run.stop();lesson=null;$('#lesson').hidden=true;$('#lesson').innerHTML='';W.off=false}
+ const v=view;sync();if(S.made!==was||v==='intro'||v==='make')show(S.made?'home':S.rev?'make':'intro');else{hud();if(v!=='home'&&!trial)render()}}
+addEventListener('storage',e=>{if(e.key===KEY||e.key===null)catchUp()});addEventListener('pageshow',e=>{if(e.persisted)catchUp()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)catchUp()});
 function save(){S.rev++;keepHere();dirty=true;clearTimeout(timer);timer=setTimeout(push,900)}
 async function push(){if(!ref||busy||!dirty)return;busy=true;dirty=false;try{await ref.set(JSON.parse(JSON.stringify(S)))}catch{dirty=true}busy=false;if(dirty)timer=setTimeout(push,4000)}
 async function account(){try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const r=db.doc('data/users/'+id+'/save'),snap=await r.get();
@@ -197,7 +204,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   case'copy':{const t=SAVE.text(S),put=m=>{$('#out').innerHTML='<label for="outt"></label><textarea id="outt" readonly></textarea>';$('#out label').textContent=m;$('#outt').value=t;$('#outt').select()};(navigator.clipboard?.writeText(t)??Promise.reject()).then(()=>put('Copied. Paste it into a note or a message to yourself.'),()=>put('Select all of this text and copy it.'));break}
   case'load':offer($('#paste').value);break;
   case'no':pending=null;render(true);$('#pt').focus({preventScroll:true});break;
-  case'yes':if(pending==='delete'){const rev=S.rev+1;S={...fresh(),rev};try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-before')}catch{}clearTimeout(timer);dirty=false;ref?.delete?.().catch(()=>{});sync();show('make');toast('Everything has been deleted')}else adopt(pending,'Your greenhouse is here');break;
+  case'yes':if(pending==='delete'){const rev=S.rev+1;S={...fresh(),rev};try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-before')}catch{}seen=0;clearTimeout(timer);dirty=false;ref?.delete?.().catch(()=>{});sync();show('make');toast('Everything has been deleted')}else adopt(pending,'Your greenhouse is here');break;
   case'undo':adopt(before(),'Your previous greenhouse is back');break;
   case'wipe':pending='delete';render(true);$('#no').focus({preventScroll:true});break;
   case'calm':W.calm=!W.calm;hud();break;
@@ -233,7 +240,7 @@ document.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,
  if(k&&it){e.preventDefault();const o=ITEMS[it.id],y0=it.y;it.x+=k[0]*3;if(k[1]){for(let d=3;d<90;d+=3){it.y=y0+k[1]*d;WORLD.snap(it);if((it.y-y0)*k[1]>0)break;it.y=y0}WORLD.snap(it)}else WORLD.snap(it);save();return}
  if(document.activeElement===cv&&view==='home'){if(k){e.preventDefault();walk(W.me.x+k[0]*14,W.me.y+k[1]*7)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();const n=[...S.placed].sort((a,b)=>Math.abs(a.x-W.me.x)-Math.abs(b.x-W.me.x))[0];if(n)touch(n)}}});
 $('#about').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
-addEventListener('resize',pad);addEventListener('pagehide',()=>{keep();if(S.rev&&S.made)keepHere()});
+addEventListener('resize',pad);addEventListener('pagehide',()=>{if(moved())return;keep();if(S.rev&&S.made)keepHere()});
 // ---------- small arrows where there is more to scroll to ----------
 function arrows(el,ways,home=document.body,area=()=>el.getBoundingClientRect(),top=''){
  const L=ways.map(d=>{const b=document.createElement('button'),s=d==='up'||d==='left'?-1:1,x=d==='left'||d==='right';b.type='button';b.className='more '+d+top;b.tabIndex=-1;b.hidden=true;b.setAttribute('aria-hidden','true');b.innerHTML=I(d);
@@ -246,8 +253,8 @@ arrows($('#tabs'),['left','right']);arrows($('#body'),['up','down']);arrows($('#
 arrows($('#lesson'),['down'],document.body,()=>{const p=$('#lesson .page')?.getBoundingClientRect(),f=$('#lesson .foot')?.getBoundingClientRect();return p&&f?{left:p.left,width:p.width,top:0,bottom:f.top,height:f.top}:{width:0}},' over');
 // ---------- start ----------
 W.calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function start(h){let d=h?.S;if(!good(d))try{d=JSON.parse(localStorage.getItem(KEY))}catch{}if(good(d))S={...fresh(),...d};
- W.look=S.look;W.level=S.level;W.placed=S.placed;sky();WORLD.start(cv);show(S.made?h?.view&&!['make','intro'].includes(h.view)?h.view:'home':h?.view==='make'?'make':'intro',h?.tab);sync();pad();
+function start(h){let d=h?.S;if(!good(d))try{d=JSON.parse(localStorage.getItem(KEY))}catch{}if(good(d))S={...fresh(),...d};seen=stored()?.rev??0;
+ W.look=S.look;W.level=S.level;W.placed=S.placed;sky();WORLD.start(cv);show(S.made?h?.view&&!['make','intro'].includes(h.view)?h.view:'home':h?.view==='make'||S.rev?'make':'intro',h?.tab);sync();pad();
  if(S.made&&(h?.tour>=0||!S.tut))goTour(Math.max(0,h?.tour??0));
  if(h?.lesson&&window.LESSONS?.[h.lesson])openLesson(h.lesson);account();
  // saving a file: the Claude way inside Claude, an ordinary download anywhere else
