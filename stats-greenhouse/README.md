@@ -22,7 +22,7 @@ To update the app later, upload the changed files again in the same way. In `ind
 - `world.js`: the greenhouse, landscape, weather and light.
 - `practice.js`: the short practice rounds.
 - `lessons/levels.js`: the levels, and which lessons and practice rounds belong to them.
-- `lessons/level-0.js` to `lessons/level-3.js`: the lessons themselves, one file per level.
+- `lessons/level-0.js` to `lessons/level-4.js`: the lessons themselves, one file per level.
 - `lessons/kit.js`: the engine that all lessons share, with formulas, matrices and charts.
 - `lessons/scenes.js`: the pixel pictures in the lessons.
 - `save.js`: saving and loading copies.

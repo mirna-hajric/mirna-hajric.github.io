@@ -5,6 +5,7 @@ window.LEVELS=[
 {t:'From matrices to correlation',lessons:['matrix','multiply','covariance','covmatrix','correlation','fooled'],practice:['tables']},
 {t:'Linear models',lessons:['line','slope','explained','twopred','regmatrix','checks','compare'],practice:['models']},
 {t:'Groups and moderation',lessons:['twogroups','moregroups','adjust','together','moderate','manytests'],practice:['choose']},
-{t:'Causes, then structural equation models'},{t:'Multilevel models'},{t:'Multilevel SEM'},
+{t:'Causes, then structural equation models',lessons:['cause','threearrows','control','paths','indirect','modelfit','factors','fullsem','invariance'],practice:['diagrams']},
+{t:'Multilevel models'},{t:'Multilevel SEM'},
 {t:'Longitudinal multilevel models'},{t:'Longitudinal multilevel SEM'},{t:'Random-intercept cross-lagged panel models'},{t:'DSEM and continuous time'}
 ];

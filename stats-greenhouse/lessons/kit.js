@@ -167,6 +167,15 @@ const UI={
  dots:(p,v,c='#6f8a3a')=>v.map(([x,y])=>U.dot(p.X(x),p.Y(y),c)).join(''),
  // each miss as a real square between the plant and the line
  misses:(p,v,a,b)=>v.map(([x,y])=>{const h=a+b*x,s=Math.abs(p.Y(y)-p.Y(h)),l=p.X(x)+s>p.X(p.o.x[1])?p.X(x)-s:p.X(x);return s>1?`<rect x="${l}" y="${Math.min(p.Y(y),p.Y(h))}" width="${s}" height="${s}" fill="#d0562f" fill-opacity=".32" stroke="#8f3219" stroke-width="1.5"/>`:''}).join(''),
+ // a diagram with arrows. n: {id:[text, x, y, {oval, on, c}]}, | starts a new line. a: [[from, to, {t: text on it, c: color, w: width, dash, bend, both}]]
+ net(o){const N={},w=o.w||340,h=o.h||180;for(const[k,[t,x,y,q={}]]of Object.entries(o.n)){const L=t.split('|'),W=Math.max(46,Math.max(...L.map(s=>s.replace(/<[^>]*>/g,'').length))*7.2+(q.oval?30:18)),H=L.length*18+(q.oval?20:14);N[k]={L,x,y,q,W,H}}
+  const edge=(n,dx,dy)=>{const s=n.q.oval?1/Math.hypot(dx/(n.W/2),dy/(n.H/2)):Math.min(dx?n.W/2/Math.abs(dx):9e9,dy?n.H/2/Math.abs(dy):9e9);return[n.x+dx*s,n.y+dy*s]};
+  const head=(x,y,dx,dy,c)=>{const l=Math.hypot(dx,dy),u=dx/l,v=dy/l;return`<path d="M${x} ${y}L${x-u*12-v*6} ${y-v*12+u*6}L${x-u*12+v*6} ${y-v*12-u*6}z" fill="${c}"/>`};
+  const arrows=(o.a||[]).map(([f,t,q={}])=>{const A=N[f],Z=N[t],c=q.c||'#2a1813',b=q.bend||0,l=Math.hypot(Z.x-A.x,Z.y-A.y),mx=(A.x+Z.x)/2+(Z.y-A.y)/l*b*2,my=(A.y+Z.y)/2-(Z.x-A.x)/l*b*2,p=edge(A,mx-A.x,my-A.y),e=edge(Z,mx-Z.x,my-Z.y),dx=e[0]-mx,dy=e[1]-my,d=Math.hypot(dx,dy)||1,s=[e[0]-dx/d*(q.none?0:8),e[1]-dy/d*(q.none?0:8)],lx=(p[0]+e[0])/4+mx/2,ly=(p[1]+e[1])/4+my/2;
+   return`<path d="M${p}Q${mx} ${my} ${s}" fill="none" stroke="${c}" stroke-width="${q.w||3}" stroke-dasharray="${q.dash||''}"/>${q.none?'':head(...e,dx,dy,c)}${q.both?head(...p,p[0]-mx,p[1]-my,c):''}${q.t!==undefined?`<rect x="${lx-String(q.t).length*3.8-3}" y="${ly-10}" width="${String(q.t).length*7.6+6}" height="19" fill="#fffaf0"/><text x="${lx}" y="${ly+5}" text-anchor="middle" style="fill:${c};font-size:19px">${q.t}</text>`:''}`}).join('');
+  const nodes=Object.values(N).map(({L,x,y,q,W,H})=>(q.oval?`<ellipse cx="${x}" cy="${y}" rx="${W/2}" ry="${H/2}" fill="${q.on?'#f0b45a':q.c||'#dbe8cf'}" stroke="#1d1210" stroke-width="3"/>`:`<rect x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" fill="${q.on?'#f0b45a':q.c||'#f6e8cc'}" stroke="#1d1210" stroke-width="3"/>`)+L.map((s,i)=>`<text x="${x}" y="${y+5+(i-(L.length-1)/2)*18}" text-anchor="middle">${s}</text>`).join('')).join('');
+  const say=o.say||(o.a||[]).map(([f,t,q={}])=>`${N[f].L.join(' ')} ${q.none?'and':q.both?'goes with':'points to'} ${N[t].L.join(' ')}${q.t!==undefined?', '+q.t:''}`).join('. ');
+  return`<div class="plot"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${say.replace(/<[^>]*>/g,'').replace(/"/g,'')}">${arrows}${nodes}</svg></div>`},
  // the best line through some points: start, slope, what is left over, and the standard error of the slope
  fit(v){const a=v.map(q=>q[0]),b=v.map(q=>q[1]),xx=U.cov(a,a)*(v.length-1),k=U.cov(a,b)/U.cov(a,a),i=U.mean(b)-k*U.mean(a),ss=v.reduce((s,[x,y])=>s+(y-i-k*x)**2,0);return{a:i,b:k,ss,se:Math.sqrt(ss/(v.length-2)/xx)}}
 };
