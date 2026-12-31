@@ -79,7 +79,7 @@ const LEAF=['..ooo.','oollgo','lgggdo','.oooo.'];
 const FLOWER={red:['.o.o.o.','orororo','orrrrro','orrrrRo','orrrRRo','.orRRo.','..ooo..'],
  yellow:['..ooo..','.oyyyo.','oyyYyyo','oyYkYyo','oyyYyyo','.oyyyo.','..ooo..'],
  blue:['..ooo..','.obbbo.','obbbBBo','obbbBBo','obbbbBo','obobobo','.o.o.o.']};
-const DIG=['757','262','717','717','557','747','747','711','757','757'].map((_,i)=>['757 757'][0]&&[[7,5,5,5,7],[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7],[5,5,7,1,1],[7,4,7,1,7],[7,4,7,5,7],[7,1,1,1,1],[7,5,7,5,7],[7,5,7,1,7]][i]);
+const DIG=['757','262','717','717','557','747','747','711','757','757'].map((_,i)=>['757 757'][0]&&[[7,5,5,5,7],[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7],[5,5,7,1,1],[7,4,7,1,7],[7,4,7,5,7],[7,1,1,2,2],[7,5,7,5,7],[7,5,7,1,7]][i]);
 function Art(c){
  const g=c.getContext('2d');
  const px=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -111,12 +111,10 @@ function Art(c){
  };
  const sign=(x,y,n)=>{px(x+3,y+8,2,6,'#5b3a26');box(x,y,9,9,'#f3e4c8');digit(n,x+3,y+2,'#2a1813')};
  const arrow=(x,y)=>{px(x-1,y-5,3,4,'#f6e8cc');for(let i=0;i<4;i++)px(x-3+i,y-1+i,7-2*i,1,'#f6e8cc')};
- const person=(x,b,o)=>{const y=b-31; // 13 wide, 31 tall
-  box(x+2,y,9,12,o.skin);box(x+1,y-1,11,5,o.hair);if(o.long){box(x,y+2,3,11,o.hair);box(x+10,y+2,3,11,o.hair)}
-  px(x+4,y+6,1,2,O);px(x+8,y+6,1,2,O);px(x+6,y+9,2,1,'#8f3c1f');
-  box(x+1,y+11,11,11,o.top);px(x+2,y+12,2,8,o.top2);box(x-1,y+12,3,8,o.top);box(x+11,y+12,3,8,o.top);px(x,y+18,1,1,o.skin);px(x+12,y+18,1,1,o.skin);
-  box(x+2,y+21,5,9,'#3b4259');box(x+6,y+21,5,9,'#3b4259');box(x+1,y+28,6,3,'#5b3a26');box(x+6,y+28,6,3,'#5b3a26');
-  if(o.n){String(o.n).length>1?(digit(+String(o.n)[0],x+3,y+14,'#f6e8cc'),digit(+String(o.n)[1],x+7,y+14,'#f6e8cc')):digit(o.n,x+5,y+14,'#f6e8cc')}};
+ // a person, drawn with the same art as the player's own character (character.js). x is the left side of the body, b the ground, t makes them breathe and blink.
+ // o is a look like the ones people make themselves, and n puts a number on the shirt
+ const person=(x,b,o,t=0)=>{const{n,...look}=o,X=Math.round(x)-7,Y=Math.round(b)-41,low=Math.floor(t/6)%2;g.drawImage(PIXEL.sprite(look,{blink:t%27===0,breathe:!!low}),X,Y);
+  if(n){const s=String(n),w=s.length*4-1;[...s].forEach((d,i)=>digit(+d,X+14-Math.ceil(w/2)+i*4,Y+27+low,'#fff6e0'))}};
  const house=(x,b,f)=>{box(x,b-22,28,22,f);for(let i=0;i<9;i++){px(x-2+i,b-22-i,32-2*i,1,O);if(i<8)px(x-1+i,b-22-i,30-2*i,1,'#4a5068')}box(x+11,b-10,6,10,'#5b3a26');for(const k of[3,19]){box(x+k,b-17,6,6,'#f0b45a')}box(x+11,b-19,6,6,'#f0b45a')};
  return{g,px,box,digit,back,bench,lamp,plant,sign,arrow,person,house,glow};
 }
@@ -124,6 +122,17 @@ const P=(rows,f)=>`<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-ren
 const IC={yes:P(['.......','......#','.....##','#...##.','##.##..','.###...','..#....'],{'#':'#2a1813'}),no:P(['##...##','###.###','.#####.','..###..','.#####.','###.###','##...##'],{'#':'#2a1813'}),
  seed:P(['...oo..','..oaao.','.oabao.','oabaao.','oaaaao.','.oaao..','..oo...'],{o:'#8f5c37',a:'#f0b45a',b:'#fff0c0'}),
  pause:P(['##.##','##.##','##.##','##.##','##.##'],{'#':'#d3b88e'}),play:P(['##...','####.','#####','####.','##...'],{'#':'#d3b88e'})};
+// The people in the lessons. The numbers are places in the lists of PIXEL.SLOTS.
+const FOLK=[
+ {skin:2,hair:3,hairC:0,eyes:0,eyesC:1,shirt:9,jacket:0,pants:0,shoes:0,dyes:{shirt:1}},
+ {skin:5,hair:1,hairC:1,eyes:0,eyesC:2,shirt:0,jacket:3,pants:1,shoes:1,dyes:{shirt:3,jacket:0}},
+ {skin:1,hair:7,hairC:4,eyes:0,eyesC:3,shirt:2,jacket:0,pants:5,shoes:3,dyes:{pants:7}},
+ {skin:7,hair:5,hairC:2,eyes:2,eyesC:2,shirt:1,jacket:7,pants:3,shoes:7,dyes:{shirt:4,jacket:6}},
+ {skin:3,hair:0,hairC:3,eyes:0,eyesC:5,shirt:4,jacket:0,pants:1,shoes:5,face:1,extra:7,dyes:{shirt:3}},
+ {skin:0,hair:2,hairC:7,eyes:2,eyesC:0,shirt:3,jacket:9,pants:4,shoes:7,dyes:{shirt:3,jacket:8}},
+ {skin:4,hair:4,hairC:1,eyes:0,eyesC:1,shirt:0,jacket:6,pants:0,shoes:3,head:2,dyes:{jacket:4}},
+ {skin:2,hair:12,hairC:6,eyes:0,eyesC:4,shirt:4,jacket:10,pants:1,shoes:0,face:1,dyes:{shirt:3,jacket:2}}
+];
 // ---------- building blocks for lesson pages ----------
 const UI={
  // a fraction, a root, and a symbol that explains itself when tapped
@@ -262,5 +271,5 @@ function start(def,el,api={},saved){
  still();draw();
  return{stop,snapshot:()=>S};
 }
-window.LessonKit={ui:UI,add(def){(window.LESSONS??={})[def.id]={title:def.title,max:20+5*def.STEPS.filter(s=>s.id).length,start:(el,api,saved)=>start(def,el,api,saved)}},Art};
+window.LessonKit={ui:UI,add(def){(window.LESSONS??={})[def.id]={title:def.title,max:20+5*def.STEPS.filter(s=>s.id).length,start:(el,api,saved)=>start(def,el,api,saved)}},Art,folk:FOLK};
 })();

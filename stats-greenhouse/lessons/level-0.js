@@ -68,7 +68,7 @@ sort:{ok:K=>(K.S.c.s||0)>=4,
   +(c.say?K.fb(c.say[0],c.say[0]?'Yes':'Not quite',c.say[1]):'')+`<div class="bins"><div><b>Amounts</b>${bin(0)}</div><div><b>Groups</b>${bin(1)}</div></div>`},
  click(K,d){if(d.b===undefined)return;const c=K.S.c,q=CARDS[c.s||0],ok=q[1]===+d.b;c.say=[ok,ok?q[2]:q[1]?'Can you say how much more one has than another? Here you can only say which group it is in.':'You can say how much more one plant has than another, so it is an amount.'];if(ok)c.s=(c.s||0)+1;return c.s<4||!ok?`[data-b="${d.b}"]`:0}}
 };
-const FOLK=[{skin:'#e8b88a',hair:'#5b3a26',top:'#a84a28',top2:'#c9683f',long:1},{skin:'#c98a5c',hair:'#2a1813',top:'#5f8a78',top2:'#7ba894'},{skin:'#f0cfa8',hair:'#dc9a45',top:'#6f7338',top2:'#8c9148'}];
+const FOLK=LessonKit.folk.slice(0,3),TEAM=[1,6,7].map((d,i)=>({...FOLK[i],shirt:0,jacket:0,pants:2,shoes:9,extra:0,dyes:{shirt:d,pants:2},n:[5,10,7][i]}));
 function scene(a,p,{W,H,B,t,S}){
  const at=(i,n)=>Math.round(W*(i+.5)/n),sw=i=>Math.round(Math.sin(t/7+i*2)*.6),say=PLANTS.map(([l,c],i)=>`Plant ${i+1} has ${l} leaves and a ${c} flower.`).join(' ');
  const tall=H>100,ly=tall?H-116:0,lamps=(xs,on)=>{if(tall)xs.forEach(x=>a.lamp(x,Math.max(10,ly+22),W,H,on))};
@@ -83,7 +83,7 @@ function scene(a,p,{W,H,B,t,S}){
  a.px(0,B,W,13,'#5b3a26');a.px(0,B,W,1,'#8f5c37');for(let i=0;i<W;i+=19)a.px(i,B+1,1,12,'#3d2619');
  if(p==='schools'){for(let i=0;i<3;i++)a.house(at(i,3)-14,B+4,['#a84a28','#8f5c37','#6f7338'][i]);return'Three school buildings'}
  a.glow(W>>1,B-14,46,W,H);
- FOLK.forEach((o,i)=>a.person(at(i,3)-6,B+6-(((t>>3)+i)%5===0?1:0),p==='shirts'?{...o,n:[5,10,7][i]}:o));
+ (p==='shirts'?TEAM:FOLK).forEach((o,i)=>a.person(at(i,3)-6,B+6,o,t+i*9));
  return p==='shirts'?'Three players with the shirt numbers 5, 10 and 7':'Three students standing in the greenhouse';
 }
 LessonKit.add({id:'what-are-data',title:'What are data?',STEPS,custom,scene,
