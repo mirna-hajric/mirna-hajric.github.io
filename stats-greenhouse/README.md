@@ -24,7 +24,10 @@ To update the app later, upload the changed files again in the same way. In `ind
 - `lessons/levels.js`: the levels, and which lessons and practice rounds belong to them.
 - `lessons/level-0.js` to `lessons/level-10.js`: the lessons themselves, one file per level.
 - `lessons/kit.js`: the engine that all lessons share, with formulas, matrices and charts.
-- `lessons/scenes.js`: the pixel pictures in the lessons.
+- `lessons/scenes.js`: the big pixel pictures in the lessons.
+- `lessons/pages.js`: which picture belongs to which page. A picture has to show what the text describes: the same plants, people and numbers.
+- `lessons/pictures.js`: draws the pictures from `lessons/pages.js` and explains how to write them.
+- `tools/check-pictures.js`: checks that every word and number in a picture is on its page. The app doesn't need it.
 - `save.js`: saving and loading copies.
 - `fonts/`: Jersey 10 and VT323, both under the SIL Open Font License.
 

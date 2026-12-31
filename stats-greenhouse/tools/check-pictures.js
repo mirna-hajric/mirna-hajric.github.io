@@ -1,0 +1,16 @@
+// Checks that the pictures in lessons/pages.js fit their pages. Run it with: node tools/check-pictures.js
+// Does every picture fit its page? Words and numbers in a picture must be in the text of the page, and the picture must fit on the smallest screen.
+const fs=require('fs'),vm=require('vm'),D=require('path').join(__dirname,'../lessons/');
+const g={console,Math,setTimeout,matchMedia:()=>({matches:true}),document:{getElementById:()=>null}};g.window=g;vm.createContext(g);const run=f=>vm.runInContext(fs.readFileSync(D+f,'utf8'),g,{filename:f});
+run('kit.js');const defs={};g.LessonKit.add=d=>{defs[d.id]=d};for(const f of['scenes','pictures','pages',...Array.from({length:11},(_,i)=>'level-'+i),'levels'])run(f+'.js');
+const P=g.LessonKit.picture,strip=s=>String(s??'').replace(/<sub>|<\/sub>|<sup>|<\/sup>/g,'').replace(/<[^>]*>/g,' ').replace(/&lt;/g,'<').replace(/−/g,'-').replace(/(\d),(\d{3})/g,'$1$2');
+const all=o=>typeof o==='string'?strip(o):typeof o==='number'?String(o):Array.isArray(o)?o.map(all).join(' '):typeof o==='function'?(()=>{try{return all(o([],0))}catch(e){return''}})():o&&typeof o==='object'?Object.values(o).map(all).join(' '):'';
+const bad=[],un=[];let n=0;const ids=g.LEVELS.flatMap(l=>l.lessons||[]);
+for(const id of Object.keys(P.pages))if(!defs[id])bad.push('unknown lesson '+id);
+for(const id of ids){const d=defs[id],pg=P.pages[id]||{},known=new Set();d.STEPS.forEach((s,i)=>{const one=(tag,o)=>{known.add(tag);const pic=pg[tag];if(!pic){if(tag[0]==='q')un.push(id+'/'+tag+' <'+(o.pic||'?')+'> '+strip(o.h).slice(0,110));return}n++;if(pic[0]==='@'||id+tag==='longwide#1')return;const {v,pic:_,yes,...rest}=o,text=(all({...rest,o:(o.o||[]).map(x=>x[0])})+(s.k!=='ask'&&!s.id?' '+(d.custom?.[s.k]?.html||''):'')).toUpperCase().replace(/[“”‘’]/g,"'");
+  const words=pic.split('|').flatMap(q=>{const[a,...r]=q.split('=');return[a.startsWith('b:')?a.slice(2):'',r.join('=')]}).join(' ').match(/[A-Z][A-Z-]*[A-Z]|\d-\d-\d|-?\d*\.?\d+%?|\b[A-Z]\b/g)||[];
+  for(const w of words){const num=/\d/.test(w),t=w.replace(/[.]/g,'\\.').replace('+','\\+');if(!new RegExp((num?'(^|[^\\d.])':'(^|[^A-Z])')+(num&&w[0]!=='-'?'-?':'')+(num&&w[0]==='.'?'0?':'')+t+(num?'(?![\\d]|\\.\\d)':'(?![A-Z])')).test(text))bad.push(`${id}/${tag}: "${w}" is not on the page   [${pic}]`)}
+  for(const m of pic.matchAll(/(?:^|\|)([glm])(\d+)s?(?=[|=]|$)/g)){const k=+m[2],W=['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX'][k];if(!(new RegExp('(^|[^\\d.])'+k+'(?!\\d)').test(text)||W&&text.includes(W)))bad.push(`${id}/${tag}: ${m[1]}${k} but no ${k} on the page   [${pic}]`)}
+  for(const m of pic.matchAll(/(?:^|\|)[glm]\d+s?a/g))if(!/GROUP|PEOPLE|NURSE|PATIENT|ADULT|TEACHER|TEENAGER|CLASS|TEAM|CHILD|STUDENT|FRIEND|PARENT|PLANT/.test(text))bad.push(`${id}/${tag}: a group, but none on the page`);const r=P.room(pic);if(r>111)bad.push(`${id}/${tag}: too wide (${r})   [${pic}]`)};
+ one(s.id||'#'+i,s);if(s.v)one(s.id+'v',{...s.v})});for(const t of Object.keys(pg))if(!known.has(t))bad.push('unknown page '+id+'/'+t)}
+console.log(n,'pages with their own picture.',bad.length?'These don’t fit:\n'+bad.join('\n'):'All of them fit.');process.exitCode=bad.length?1:0;console.log('\nQUESTIONS WITHOUT THEIR OWN PICTURE:\n'+un.join('\n'));

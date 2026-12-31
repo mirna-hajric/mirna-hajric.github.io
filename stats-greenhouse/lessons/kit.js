@@ -29,7 +29,7 @@ const CSS=`
 .ls .chips{display:flex;flex-wrap:wrap;gap:10px}.ls .chip{font:400 26px/1 var(--head);padding:8px 18px 11px;text-align:center;flex:1 1 84px}
 .ls .fb{padding:10px 12px;border:var(--s) solid var(--line);background:var(--ok);scroll-margin-bottom:96px;animation:lspop .2s steps(4)}.ls .fb.n{background:var(--no)}
 .ls .fb b{font:400 26px/1 var(--head);display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
-.ls .word[role]{min-height:calc(4.6em + 58px)}.ls .word{padding:10px 12px;border:var(--s) solid var(--line);background:var(--cream)}.ls .word b{font:400 28px/1 var(--head);display:block;margin-bottom:2px;color:#8f3c1f}
+.ls .word[role]{min-height:calc(4.6em + 58px);scroll-margin-bottom:96px}.ls .word{padding:10px 12px;border:var(--s) solid var(--line);background:var(--cream)}.ls .word b{font:400 28px/1 var(--head);display:block;margin-bottom:2px;color:#8f3c1f}
 @keyframes lspop{from{transform:scale(.9)}}
 .ls .book{border:var(--s) solid var(--line);background:var(--cream)}
 .ls table{width:100%;border-collapse:collapse;table-layout:fixed}
@@ -232,7 +232,7 @@ function start(def,el,api={},saved){
   if(key!=='k'){bart.back(W,H);key='k'}
   art.g.drawImage(base,0,0);
   for(let i=0;i<W*H/420;i++){const sp=.35+rnd(i+3)*.4,y=(rnd(i)*H+tick*sp)%(H-13);art.px((rnd(i+40)*W+Math.sin(tick/14+i)*2+W)%W,y,1,1,rnd(i+3)>.5?'#f6e8cc':'#a9afbd')}
-  cv.setAttribute('aria-label',scene(art,picOf(cur()),{W,H,B:H-13,t:tick,S,cur:cur()})||'A greenhouse at night');
+  const k=cur(),c={W,H,B:H-13,t:tick,S,cur:k},own=LessonKit.picture?.get(def.id,k.k==='end'?'end':k.id?k.id+(k.second?'v':''):'#'+k._i);cv.setAttribute('aria-label',(own?LessonKit.picture.draw(art,own,c):scene(art,picOf(k),c))||'A greenhouse at night');
  }
  const pay=(id,kind)=>{const n=api.award?.({id:def.id+'/'+id,kind});if(typeof n==='number'){S.got+=n;return n}return 0};
  const plus=n=>n?`<span>+${n} seeds</span>`:'';
@@ -259,7 +259,7 @@ function start(def,el,api={},saved){
  function check(){const s=cur(),ok=!!askOf(s).o[S.pick][1];S.done=true;S.last=ok?pay(s.id,s.second?'second':'first'):0;S.res[s.id]=ok?s.second?2:1:0;draw();$('.fb').scrollIntoView({block:'nearest'});$('[data-a=next]').focus({preventScroll:true})}
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,s=cur();
   if(b.classList.contains('still')){calm=!calm;still()}
-  else if(d.y!==undefined||d.hood!==undefined){const c=S.c.y??={},k=STEPS.indexOf(s);if(d.hood!==undefined)c['h'+k]=!c['h'+k];else c[k]=c[k]===d.y?null:d.y;draw();$(d.hood!==undefined?'[data-hood]':`[data-y="${d.y}"]`).focus({preventScroll:true})}
+  else if(d.y!==undefined||d.hood!==undefined){const c=S.c.y??={},k=STEPS.indexOf(s);if(d.hood!==undefined)c['h'+k]=!c['h'+k];else c[k]=c[k]===d.y?null:d.y;draw();$(d.hood!==undefined?'[data-hood]':`[data-y="${d.y}"]`).focus({preventScroll:true});if(d.y!==undefined&&c[k])$('.word[role]')?.scrollIntoView({block:'nearest'})}
   else if(d.o!==undefined){S.pick=+d.o;draw();$(`[data-o="${d.o}"]`).focus({preventScroll:true})}
   else if(d.a==='next')next();else if(d.a==='check')check();else if(d.a==='again'){S=fresh();draw(true)}
   else if(d.a==='exit'||d.a==='on'){stop();api.exit(d.a==='on')}
