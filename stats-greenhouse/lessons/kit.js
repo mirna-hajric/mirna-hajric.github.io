@@ -151,9 +151,27 @@ const UI={
  // 0.70 as .70, with a real minus sign
  num:(v,d=2,lead=true)=>{const s=Math.abs(v).toFixed(d);return(v<0&&+s?'−':'')+(lead?s:s.replace(/^0/,''))},
  normal(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random())},
- word:(b,t)=>`<div class="word"><b>${b}</b>${t}</div>`
+ word:(b,t)=>`<div class="word"><b>${b}</b>${t}</div>`,
+ one:v=>U.num(v,1),lim:(v,a,b)=>Math.max(a,Math.min(b,v)),
+ // a line of matrices and signs, buttons, number boxes, a slider and a table
+ eq:(...a)=>`<div class="eq">${a.map(x=>x[0]==='<'?x:`<span>${x}</span>`).join('')}</div>`,
+ chips:(a,c='')=>`<div class="chips ${c}">${a.join('')}</div>`,
+ chip:(d,t,on)=>`<button type="button" class="chip" ${d} ${on===undefined?'':`aria-pressed="${!!on}"`}>${t}</button>`,
+ stats:(...a)=>`<div class="stats">${a.map(([t,v])=>`<div>${t}<b>${v}</b></div>`).join('')}</div>`,
+ slide:(id,t,a,b,st,v,show)=>`<label class="sl" for="${id}"><span>${t}<b id="${id}-v">${show}</b></span><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`,
+ tbl:(head,rows,now)=>`<div class="book"><table class="kv"><thead><tr>${head.map(h=>`<th><span>${h}</span></th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr>${r.map((v,j)=>j?`<td class="${now&&now[0]===i&&now[1]===j?'now':''}"><span>${v}</span></td>`:`<th><span>${v}</span></th>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+ // a chart that remembers its size (p.o), words below its axis, a straight line a + bx that stays inside it, and dots
+ chart:o=>({...U.plot(o),o}),
+ under:(p,a)=>a.map(([x,t])=>`<text x="${p.X(x)}" y="${p.Y(p.o.y[0])+19}" text-anchor="middle">${t}</text>`).join(''),
+ line(p,a,b,col='#a84a28',dash=''){const{x:[l,r],y:[lo,hi]}=p.o;let s=l,e=r;if(b){const u=(lo-a)/b,v=(hi-a)/b;s=Math.max(l,Math.min(u,v));e=Math.min(r,Math.max(u,v))}else if(a<lo||a>hi)return'';return s<e?`<path d="M${p.X(s)} ${p.Y(a+b*s)}L${p.X(e)} ${p.Y(a+b*e)}" stroke="${col}" stroke-width="4" fill="none" stroke-dasharray="${dash}"/>`:''},
+ dots:(p,v,c='#6f8a3a')=>v.map(([x,y])=>U.dot(p.X(x),p.Y(y),c)).join(''),
+ // each miss as a real square between the plant and the line
+ misses:(p,v,a,b)=>v.map(([x,y])=>{const h=a+b*x,s=Math.abs(p.Y(y)-p.Y(h)),l=p.X(x)+s>p.X(p.o.x[1])?p.X(x)-s:p.X(x);return s>1?`<rect x="${l}" y="${Math.min(p.Y(y),p.Y(h))}" width="${s}" height="${s}" fill="#d0562f" fill-opacity=".32" stroke="#8f3219" stroke-width="1.5"/>`:''}).join(''),
+ // the best line through some points: start, slope, what is left over, and the standard error of the slope
+ fit(v){const a=v.map(q=>q[0]),b=v.map(q=>q[1]),xx=U.cov(a,a)*(v.length-1),k=U.cov(a,b)/U.cov(a,a),i=U.mean(b)-k*U.mean(a),ss=v.reduce((s,[x,y])=>s+(y-i-k*x)**2,0);return{a:i,b:k,ss,se:Math.sqrt(ss/(v.length-2)/xx)}}
 };
 // Steps that several lessons use. Each one says what it shows, what a tap does and when people can go on.
+const U=UI;
 const KINDS={
  // s.f formula, s.y its symbols, s.ex a worked example line by line, s.hood the longer reason
  math:{ok:()=>true,

@@ -1,22 +1,9 @@
 // Level 2: Linear models
 (()=>{
-const U=LessonKit.ui,{fr,sy,mat}=U;
+const U=LessonKit.ui,{fr,sy,mat,one,lim,eq,chips,chip,stats,slide,tbl,chart,line,fit,dots,misses}=U,tenth=v=>Math.round(v*10)/10;
 // the five plants from Level 1: hours of light and leaves
 const LIGHT=[1,2,3,4,5],LEAVES=[2,4,5,4,5],DATA=LIGHT.map((x,i)=>[x,LEAVES[i]]);
-const one=v=>U.num(v,1),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),tenth=v=>Math.round(v*10)/10;
-const eq=(...a)=>`<div class="eq">${a.map(x=>x[0]==='<'?x:`<span>${x}</span>`).join('')}</div>`;
-const chips=(a,c='')=>`<div class="chips ${c}">${a.join('')}</div>`,chip=(d,t,on)=>`<button type="button" class="chip" ${d} ${on===undefined?'':`aria-pressed="${!!on}"`}>${t}</button>`;
-const stats=(...a)=>`<div class="stats">${a.map(([t,v])=>`<div>${t}<b>${v}</b></div>`).join('')}</div>`;
-const slide=(id,t,a,b,st,v,show)=>`<label class="sl" for="${id}"><span>${t}<b id="${id}-v">${show}</b></span><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`;
-const tbl=(head,rows,now)=>`<div class="book"><table class="kv"><thead><tr>${head.map(h=>`<th><span>${h}</span></th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr>${r.map((v,j)=>j?`<td class="${now&&now[0]===i&&now[1]===j?'now':''}"><span>${v}</span></td>`:`<th><span>${v}</span></th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-// a chart that remembers its size, a straight line a + bx that stays inside it, and the best line through some points
-const chart=o=>({...U.plot(o),o});
-const line=(p,a,b,col='#a84a28',dash='')=>{const{x:[l,r],y:[lo,hi]}=p.o;let s=l,e=r;if(b){const u=(lo-a)/b,v=(hi-a)/b;s=Math.max(l,Math.min(u,v));e=Math.min(r,Math.max(u,v))}else if(a<lo||a>hi)return'';return s<e?`<path d="M${p.X(s)} ${p.Y(a+b*s)}L${p.X(e)} ${p.Y(a+b*e)}" stroke="${col}" stroke-width="4" fill="none" stroke-dasharray="${dash}"/>`:''};
-const fit=v=>{const a=v.map(q=>q[0]),b=v.map(q=>q[1]),xx=U.cov(a,a)*(v.length-1),k=U.cov(a,b)/U.cov(a,a),i=U.mean(b)-k*U.mean(a),ss=v.reduce((s,[x,y])=>s+(y-i-k*x)**2,0);return{a:i,b:k,ss,se:Math.sqrt(ss/(v.length-2)/xx)}};
-const dots=(p,v,c='#6f8a3a')=>v.map(([x,y])=>U.dot(p.X(x),p.Y(y),c)).join('');
 const PLANTS=()=>chart({x:[0,6],y:[0,6.6],h:250,xt:[1,2,3,4,5],yt:[1,2,3,4,5,6],xl:'Hours of light',yl:'Leaves'});
-// each miss as a real square between the plant and the line
-const misses=(p,v,a,b)=>v.map(([x,y])=>{const h=a+b*x,s=Math.abs(p.Y(y)-p.Y(h)),l=p.X(x)+s>p.X(p.o.x[1])?p.X(x)-s:p.X(x);return s>1?`<rect x="${l}" y="${Math.min(p.Y(y),p.Y(h))}" width="${s}" height="${s}" fill="#d0562f" fill-opacity=".32" stroke="#8f3219" stroke-width="1.5"/>`:''}).join('');
 const miss2=(m,b)=>DATA.reduce((s,[x,y])=>s+(y-m-b*(x-3))**2,0);
 const stickPic=(m,b)=>{const p=PLANTS();return p.svg(misses(p,DATA,m-3*b,b)+line(p,m-3*b,b)+dots(p,DATA),`Five plants and a line. It starts at ${one(m-3*b)} leaves and changes by ${one(b)} for each hour of light.`)};
 // repeatable luck, so that everyone sees the same plants
