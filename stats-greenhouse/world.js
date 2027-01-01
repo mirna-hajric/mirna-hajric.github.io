@@ -1,4 +1,4 @@
-// The scene: landscape, greenhouse, placed items, the walking player, weather and light.
+// The scene: landscape, placed items, the walking player, weather and light.
 // Item positions are measured from the middle of the greenhouse (x) and from the top of the floor (y, negative is up).
 window.WORLD=(()=>{
 const {Px,ramp,mix,sprite,W,H}=PIXEL;
@@ -11,23 +11,29 @@ const PAL={
  dusk:{sky:['#2a2340','#553655','#94504f','#d07d50','#f0b468'],far:['#6a5070','#573f5e'],mid:['#453452','#3a2b45'],tree:['#2b2c30','#1f2024'],glass:'rgba(240,190,150,.13)',tint:'rgba(70,24,40,.14)',glow:.8},
  day:{sky:['#6fa9c9','#8dc0d5','#aed4dc','#cfe5df','#efeed4'],far:['#93a9b8','#7f95a8'],mid:['#6e8794','#5f7784'],tree:['#355545','#294438'],glass:'rgba(230,250,245,.2)',tint:null,glow:.45}};
 const GROUND={winter:{night:['#4c556e','#414a63','#38405a'],dusk:['#b795a0','#9c7e90','#836a80'],day:['#eef2f0','#d8e2e4','#c0cfd6']},spring:{night:['#2f4a3a','#273f33','#20352c'],dusk:['#6a6a48','#58583f','#484936'],day:['#8fb866','#7ea758','#6d954c']},summer:{night:['#2c4634','#243b2c','#1d3126'],dusk:['#6a653e','#585536','#48472f'],day:['#7faa50','#6f9945','#5f873b']},autumn:{night:['#4a4034','#3f362d','#342d27'],dusk:['#8a5f3c','#744f34','#5f412d'],day:['#c39a56','#ad8447','#94703c']}};
-const S={canvas:null,g:null,w:0,h:0,scale:4,tod:'night',season:'winter',level:0,placed:[],look:null,mode:'home',pad:{r:0,b:0},cam:0,air:0,t:0,calm:false,sel:null,point:null,me:{x:0,y:20,tx:0,ty:20,face:1,step:0},fx:[],drops:[],paid:0,base:null,front:null,stageOf:()=>2,dryOf:()=>0};
+const S={canvas:null,g:null,w:0,h:0,scale:4,rise:25,tod:'night',season:'winter',level:0,placed:[],look:null,mode:'home',pad:{r:0,b:0},cam:0,air:0,t:0,calm:false,sel:null,point:null,me:{x:0,y:20,tx:0,ty:20,face:1,step:0},fx:[],drops:[],paid:0,base:null,front:null,stageOf:()=>2,dryOf:()=>0};
 const half=()=>HALF[S.level];
-const roofTop=x=>{const u=Math.min(1,Math.abs(x)/half());return -WALL-Math.round((30+S.level*5)*(1-u**1.9))};
+const roofTop=x=>{const u=Math.min(1,Math.abs(x)/half());return -WALL-Math.round((S.rise-1)*(1-u**1.9))};
 function sizeUp(){
  const r=S.canvas.parentElement.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width||!r.height)return;
  const vw=r.width-S.pad.r,vh=r.height-S.pad.b;
  const need=S.mode==='out'?150:166+S.air; // air: more sky, for the title on the welcome screen
- let k=Math.min(vw/(S.mode==='out'?120:HALF[0]*2+6),vh/need);k=Math.max(1,Math.floor(k*d)/d);
+ const fit=n=>Math.max(1,Math.floor(Math.min(vw/(S.mode==='out'?120:n),vh/need)*d)/d);let k=fit(HALF[0]*2+6);
+ // the side walls get the space that is left; at least 5
+ YARD.D=Math.min(15,Math.floor((vw/k-HALF[0]*2-8)/2));if(YARD.D<5){YARD.D=5;k=fit(HALF[0]*2+18)}
  S.scale=k;S.w=Math.ceil(r.width/k);S.h=Math.ceil(r.height/k);S.vw=vw/k;S.vh=vh/k;
  S.canvas.width=S.w;S.canvas.height=S.h;S.canvas.style.width=S.w*k+'px';S.canvas.style.height=S.h*k+'px';
  // floor height on screen, and the x of the greenhouse middle
- S.gy=Math.round(S.vh-Math.max(FLOOR+7,Math.min(S.vh*.27,S.vh>300?120:74)));S.base=null}
+ S.gy=Math.round(S.vh-Math.max(FLOOR+YARD.BASE+4,Math.min(S.vh*.27,S.vh>300?120:74)));
+ S.rise=Math.max(14,Math.min(25+S.level*5,S.gy-WALL-18-S.air)); // the roof gets flatter before it touches the top of the screen
+ S.base=null}
 const cx=()=>Math.round(S.vw/2-S.cam);
-function camClamp(){const m=Math.max(0,half()+8-S.vw/2);S.cam=Math.max(-m,Math.min(m,S.cam))}
+const reach=()=>Math.max(0,half()+YARD.D+6-S.vw/2); // how far you can look to the side
+function camClamp(){const m=reach();S.cam=Math.max(-m,Math.min(m,S.cam))}
 function conifer(p,x,b,h,c,snow){const hw=h*.3;for(let j=0;j<h;j++){const t=j/h,layer=(t*4)%1,w=Math.max(0,Math.round(hw*(t*.62+layer*.38)));for(let i=-w;i<=w;i++){const y=b-h+j;p.fillStyle=snow&&layer<.32&&i<w*.6&&(i+j)%3?snow:i<w*.1?c[0]:c[1];p.fillRect(x+i,y,1,1)}}p.fillStyle='#2a1a16';p.fillRect(x-1,b,2,3)}
 function bare(p,x,b,h,c,r){p.fillStyle=c;const br=(x0,y0,l,a,w)=>{let X=x0,Y=y0;for(let i=0;i<l;i++){p.fillRect(Math.round(X),Math.round(Y),w,1);X+=Math.sin(a);Y-=Math.cos(a)}if(l>5){br(X,Y,l*.62,a-.45-r()*.3,Math.max(1,w-1));br(X,Y,l*.6,a+.4+r()*.35,Math.max(1,w-1))}};br(x,b,h*.42,0,3)}
 function paintBase(){
+ const key=[S.w,S.h,S.vw,S.gy,S.rise,S.level,S.tod,S.season,YARD.D].join();if(S.kept?.key===key){S.base=S.kept.base;return} // nothing changed
  const c=document.createElement('canvas');c.width=S.w;c.height=S.h;const p=c.getContext('2d'),P=PAL[S.tod],gr=GROUND[S.season][S.tod],R=rnd(7),hz=S.gy-14;
  const im=p.createImageData(S.w,S.h),sky=P.sky.map(PIXEL.hex),last=P.sky.length-1;
  for(let y=0;y<S.h;y++)for(let x=0;x<S.w;x++){const f=Math.min(.999,Math.max(0,y/(hz-8)))*last,k=Math.floor(f),q=sky[Math.min(last,k+(f-k>bay(x,y)?1:0))],i=(y*S.w+x)*4;im.data[i]=q[0];im.data[i+1]=q[1];im.data[i+2]=q[2];im.data[i+3]=255}
@@ -42,35 +48,7 @@ function paintBase(){
  for(let x=2,r=rnd(55);x<S.w+20;x+=22+r()*26){const b=hz+6+(r()*5|0),h=34+r()*26|0;if(r()<.24&&S.season!=='summer')bare(p,x|0,b,h,P.tree[1],r);else conifer(p,x|0,b,h,leafc,snow)}
  for(let y=hz+9;y<S.h;y++)for(let x=0;x<S.w;x++){const f=(y-hz-9)/26,n=f>bay(x,y)?1:2;p.fillStyle=gr[y-hz>52&&(y-hz-52)/30>bay(x,y)?2:n];p.fillRect(x,y,1,1)}
  for(let i=0,r=rnd(12);i<S.w*.5;i++){p.fillStyle=gr[0];p.fillRect(r()*S.w|0,hz+12+r()*(S.h-hz)|0,2+r()*5|0,1)}
- S.base=c;S.house=paintHouse()}
-// ----- the greenhouse itself, drawn once per level and light -----
-function paintHouse(){
- const hw=half(),w=hw*2+16,h=WALL+30+S.level*5+FLOOR+20,c=document.createElement('canvas');c.width=w;c.height=h;c.ox=hw+8;c.oy=h-FLOOR-6;
- const p=c.getContext('2d'),P=PAL[S.tod],X=c.ox,Y=c.oy,px=(x,y,a,b,k)=>{p.fillStyle=k;p.fillRect(X+x,Y+y,a,b)};
- const FR=['#1d2422','#30443f','#476a61','#6a9285'];
- for(let x=-hw;x<hw;x++){const top=roofTop(x);p.fillStyle=P.glass;p.fillRect(X+x,Y+top,1,-top-14)}
- for(let x=-hw;x<hw;x++){const top=roofTop(x);for(let y=top;y<-14;y++){const d=((x+y*.6)%46+46)%46;if(d<5&&bay(x+hw,y+400)<.4)px(x,y,1,1,'rgba(235,250,250,.16)');if(S.season==='winter'&&y-top<5&&bay(x+hw,y+400)>(y-top)/5)px(x,y,1,1,S.tod==='night'?'#6b7894':S.tod==='dusk'?'#c4a3aa':'#f0f5f4')}}
- for(let x=-hw+16;x<hw;x+=16){const t=roofTop(x);px(x,t,1,-t-14,FR[1]);px(x+1,t,1,-t-14,FR[2])} // glazing bars
- for(let x=-hw;x<hw;x+=16)for(let i=0;i<15;i++){const y=-65-Math.round(Math.sin(i/15*Math.PI)*5);px(x+1+i,y,1,1,FR[2])} // arches in every pane
- px(-hw,-WALL-1,hw*2,1,FR[3]);px(-hw,-WALL,hw*2,2,FR[2]);px(-hw,-WALL+2,hw*2,1,FR[0]);px(-hw,-32,hw*2,1,FR[1]);
- // knee wall in old brick
- const br=['#6b3d2e','#7f4a36','#5a3228'];px(-hw,-14,hw*2,14,'#3a221c');for(let r=0;r<3;r++)for(let i=-hw-(r%2?4:0);i<hw;i+=8){const a=Math.max(i,-hw),b=Math.min(i+7,hw);if(b>a){px(a,-13+r*4,b-a,3,br[(i*3+r*5+900)%3]);px(a,-13+r*4,b-a,1,mix(br[(i*3+r*5+900)%3],'#f0b45a',.16))}}
- px(-hw,-16,hw*2,2,'#8a8178');px(-hw,-14,hw*2,1,'#4a4440');
- // moss on the wall
- for(let i=0,r=rnd(5);i<hw*.9;i++){const x=-hw+r()*hw*2|0,l=1+r()*4|0;px(x,-15,1,l,r()<.5?'#5f8a3e':'#3f6a3a')}
- // cobbled floor
- px(-hw,0,hw*2,FLOOR,'#38302e');for(let r=0,y=1;y<FLOOR;r++){const hh=3+(r>1)+(r>3),ww=9+r*2;for(let i=-hw-((r*5)%ww);i<hw;i+=ww){const a=Math.max(i,-hw),b=Math.min(i+ww-1,hw),k=['#6a5f59','#756860','#5e544f','#7b6c5f'][((i*7+r*13)%4+4)%4];if(b>a){px(a,y,b-a,Math.min(hh,FLOOR-y),k);px(a,y,b-a,1,mix(k,'#f3e4c8',.18))}}y+=hh+1}
- for(let i=0,r=rnd(8);i<hw*.5;i++)px(-hw+r()*hw*2|0,3+r()*(FLOOR-5)|0,2,1,'#55703c');
- // benches and shelves
- const wd=['#2a1813','#5a3524','#7a4a30','#9a6641','#b88452'];
- for(const[a,b,y]of SHELF.slice(0,S.level+1)){px(a,y,b-a,1,wd[4]);px(a,y+1,b-a,2,wd[2]);px(a,y+3,b-a,1,wd[0]);for(const q of[a+4,b-6]){px(q,y+4,2,5,wd[1]);px(q+1,y+4,1,3,wd[3])}}
- for(const[a,b,y]of BENCH.slice(0,S.level+1)){px(a,y,b-a,2,wd[4]);px(a,y+2,b-a,2,wd[3]);px(a,y+4,b-a,1,wd[0]);for(const q of[a+2,b-5]){px(q,y+5,3,12,wd[2]);px(q+2,y+5,1,12,wd[1])}px(a+3,y+13,b-a-6,2,wd[2]);px(a,y+17,b-a,1,'rgba(20,10,8,.4)');if(b-a>30){px(a+9,y+8,7,5,'#b5603a');px(a+9,y+8,7,1,'#d08258');px(a+19,y+9,9,4,'#6b7a3a')}}
- // outer frame: side posts, curved roof edge, finial
- for(const s of[-1,1]){const x=s<0?-hw-3:hw;px(x,-WALL-1,3,WALL+FLOOR,FR[1]);px(x,-WALL-1,1,WALL+FLOOR,FR[3]);px(x+2,-WALL-1,1,WALL+FLOOR,FR[0]);px(s<0?x-1:x-1,-WALL-4,5,4,FR[2])}
- for(let x=-hw-3;x<hw+3;x++){const t=roofTop(x),n=roofTop(Math.abs(x)>=hw?hw:x+(x<0?1:-1));const d=Math.max(1,Math.abs(t-n));px(x,t-2-0,1,d+1,FR[2]);px(x,t-3,1,1,S.season==='winter'?(S.tod==='night'?'#8d99b4':S.tod==='dusk'?'#d8b6b8':'#ffffff'):FR[3])}
- const t0=roofTop(0);px(-7,t0-7,14,5,FR[1]);px(-7,t0-7,14,1,FR[3]);px(-4,t0-6,3,3,S.tod==='day'?'#cfe5df':'#f6c768');px(1,t0-6,3,3,S.tod==='day'?'#cfe5df':'#f6c768');px(-9,t0-8,18,1,FR[2]);px(-1,t0-13,2,5,FR[2]);px(-2,t0-11,4,2,'#d9a441');
- px(-hw-3,FLOOR,hw*2+6,2,'#8a8178');px(-hw-3,FLOOR+2,hw*2+6,3,'#4a4440');
- return c}
+ S.base=c;const C={hw:half(),reach:reach(),WALL,FLOOR,SHELF,BENCH,roofTop};S.house=YARD.house(S,P,C);S.yard=YARD.yard(S,P,gr,C);S.spill=YARD.spill(S,C);S.kept={key,base:c}}
 const glows={};
 function glow(g,x,y,r,col='#f0b45a',a=1){const key=r+col;let c=glows[key];if(!c){c=document.createElement('canvas');c.width=c.height=r*2;const p=c.getContext('2d');for(let j=0;j<r*2;j++)for(let i=0;i<r*2;i++){const d=Math.hypot(i-r+.5,j-r+.5)/r;if(d>=1)continue;const f=(1-d)*3.2,k=Math.floor(f),q=k+(f-k>bay(i,j)?1:0);if(q){p.globalAlpha=[0,.13,.24,.36,.5][Math.min(4,q)];p.fillStyle=col;p.fillRect(i,j,1,1)}}glows[key]=c}
  g.save();g.globalCompositeOperation='screen';g.globalAlpha=a;g.drawImage(c,Math.round(x-r),Math.round(y-r));g.restore()}
@@ -83,7 +61,7 @@ function draw(){
  const g=S.g;if(!S.w)return;if(!S.base)paintBase();g.imageSmoothingEnabled=false;g.drawImage(S.base,0,0);
  const X=cx(),Y=S.gy,P=PAL[S.tod];
  if(S.mode==='home'){
-  g.drawImage(S.house,X-S.house.ox,Y-S.house.oy);
+  g.drawImage(S.yard,X-S.yard.ox,0);g.drawImage(S.spill,X-S.spill.ox,0);g.drawImage(S.house,X-S.house.ox,Y-S.house.oy);
   if(!S.lay||S.lay.width!==S.w||S.lay.height!==S.h){S.lay=document.createElement('canvas');S.lay.width=S.w;S.lay.height=S.h}
   const l=S.lay.getContext('2d');l.globalCompositeOperation='source-over';l.clearRect(0,0,S.w,S.h);
   const me=S.me,all=[...S.placed.map(it=>({z:depth(it),it})),{z:me.y,me:1}].sort((a,b)=>a.z-b.z);
@@ -101,7 +79,9 @@ function draw(){
   if(P.tint){l.globalCompositeOperation='source-atop';l.fillStyle=P.tint;l.fillRect(0,0,S.w,S.h)}
   g.drawImage(S.lay,0,0);
   for(const[im,x,y,f]of late.filter(e=>e)){g.save();g.translate(x,y);g.scale(f?-1:1,1);g.globalAlpha=.55;g.drawImage(im,0,0);g.restore()}
+  g.drawImage(S.yard.fore,X-S.yard.ox,0);
   if(S.tod!=='day'){glow(g,X,Y-WALL+14,46,'#f0b45a',.5*P.glow);glow(g,X,Y+16,60,'#f0b45a',.22)}
+  if(S.tod!=='day')for(const[x,y,r,a]of S.yard.lights)glow(g,X+x,Y+y,r,'#f0b45a',a*P.glow*(S.calm?1:.95+.05*Math.sin(S.t*2.3+x)));
   for(const it of S.placed){const o=ITEMS[it.id];if(!lit(it,o))continue;const b=box(it);for(const[x,y,r,c]of o.glow){const a=P.glow*(S.calm?1:.94+.06*Math.sin(S.t*3+it.x));glow(g,X+b[0]+(it.f?o.w-x:x),Y+b[1]+y,r,c,a)}}
  }
  weather(g,X,Y);
@@ -116,7 +96,7 @@ function weather(g,X,Y){
   if(h==='summer'){if(i>14)break;x=(a*S.w+Math.sin(t*.5+i)*12);y=S.gy-30+b*60+Math.cos(t*.7+i*2)*5;if(Math.sin(t*2+i*4)<0)continue;g.fillStyle='#e8f08a'}
   else{const v=6+c*7;x=((a*S.w-(h==='winter'?Math.sin(t*.6+i)*3:t*7))%S.w+S.w)%S.w;y=(b*S.h+t*v)%S.h;g.fillStyle=h==='winter'?(c>.5?'#e8ebee':'#b4bccb'):h==='spring'?(c>.5?'#f3c0cc':'#e59ab0'):(c>.5?'#d98a3a':'#a8512a')}
   x=Math.round(x);y=Math.round(y);
-  if(S.mode==='home'){const u=x-X;if(Math.abs(u)<hw+3&&y>Y+roofTop(u)-3&&y<Y+FLOOR+4)continue}
+  if(S.mode==='home'){const u=x-X;if(Math.abs(u)<hw+YARD.D+3&&y>Y+S.house.front(u)-3&&y<Y+FLOOR+YARD.BASE)continue}
   g.fillRect(x,y,c>.75?2:1,1)}}
 function step(dt){
  const m=S.me,dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy);

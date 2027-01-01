@@ -19,7 +19,8 @@ To update the app later, upload the changed files again in the same way. In `ind
 - `index.html`, `style.css`, `app.js`: the page, its look and how it works. The "About this app" text is in `index.html`; the welcome screen shows the same text.
 - `character.js`: the pixel character and all clothes.
 - `items.js`: plants, lights, decorations and animals, with their prices.
-- `world.js`: the greenhouse, landscape, weather and light.
+- `yard.js`: the greenhouse as a building, and the garden around it.
+- `world.js`: the landscape, everything you place, weather and light.
 - `practice.js`: the short practice rounds.
 - `lessons/levels.js`: the levels, and which lessons and practice rounds belong to them.
 - `lessons/level-0.js` to `lessons/level-10.js`: the lessons themselves, one file per level.
