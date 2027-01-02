@@ -244,8 +244,8 @@ LessonKit.add({id:'correlation',title:'Correlation',scene:LessonKit.scene('meado
 {k:'units',pic:'meadow',h:'Hours or minutes?',t:'<p>These are your five plants again: light on the left, leaves on the right.</p>'},
 {k:'guess',pic:'meadow',h:'Guess the correlation',t:'<p>The correlation always lies between −1 and 1. At 1, all plants sit on one rising line. At −1, the line falls. At 0, there is no direction.</p>'},
 {k:'math',pic:'meadow',h:'The formula for the correlation',t:'<p>Take the covariance and divide it by both standard deviations. The units cancel out.</p>',
- f:`${sy('r','r')} = ${fr(sy('c','cov'),`${sy('x','s<sub>x</sub>')} · ${sy('y','s<sub>y</sub>')}`)}`,
- y:{r:['r is the correlation','Its full name is Pearson’s correlation. It always lies between −1 and 1.'],c:['cov is the covariance','It has the right sign, but it depends on the units.'],x:['s<sub>x</sub> is the standard deviation of x','Here, it is the SD of the light, in hours or in minutes.'],y:['s<sub>y</sub> is the standard deviation of y','Here, it is the SD of the leaves.']},
+ f:`${sy('r','r')} = ${fr(sy('c','cov'),`${sy('x','SD<sub>x</sub>')} · ${sy('y','SD<sub>y</sub>')}`)}`,
+ y:{r:['r is the correlation','Its full name is Pearson’s correlation. It always lies between −1 and 1.'],c:['cov is the covariance','It has the right sign, but it depends on the units.'],x:['SD<sub>x</sub> is the standard deviation of x','Here, it is the SD of the light, in hours or in minutes.'],y:['SD<sub>y</sub> is the standard deviation of y','Here, it is the SD of the leaves.']},
  et:'Your five plants',ex:[`From the covariance matrix ${mat([['2.5','1.5'],['1.5','1.5']])}, you know both variances and the covariance.`,'SD of the light: √2.5 = 1.58','SD of the leaves: √1.5 = 1.22','Both together: 1.58 · 1.22 = 1.94','r = 1.5 / 1.94 = .77'],
  hood:['Another way to see it','Turn all values into z-scores first. Then the correlation is just the covariance of the z-scores. z-scores have no units, so the correlation has none either.']},
 {k:'ask',id:'q1',name:'Compare the strength',pic:'meadow',h:'Which correlation is the strongest?',o:[
